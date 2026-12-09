@@ -1,8 +1,9 @@
-import { EditorSelection, StateEffect, StateField, Text } from "@codemirror/state";
-import { Decoration, EditorView, ViewPlugin, ViewUpdate } from "@codemirror/view";
+import { EditorSelection, EditorState, Prec, StateEffect, StateField, Text } from "@codemirror/state";
+import { Decoration, EditorView, keymap, ViewPlugin, ViewUpdate, WidgetType } from "@codemirror/view";
 import { editorInfoField, editorLivePreviewField, Menu, Notice, setIcon, setTooltip } from "obsidian";
 import { t } from "./i18n";
 import { markdownBlocks, MarkdownBlock, moveMarkdownBlock } from "./markdown-blocks";
+import { literalStarLayout } from "./literal-star-lines";
 import { setNotionIcon } from "./notion-icons";
 
 interface DragState {
@@ -22,17 +23,73 @@ const bulletBlockStart = Decoration.line({ class: "naitflow-bullet-block-start" 
 const bulletBlockEnd = Decoration.line({ class: "naitflow-bullet-block-end" });
 const paragraphBlockStart = Decoration.line({ class: "naitflow-paragraph-block-start" });
 const paragraphBlockEnd = Decoration.line({ class: "naitflow-paragraph-block-end" });
+const dashDivider = (doc: Text, block: MarkdownBlock): boolean =>
+  block.kind === "divider" && /^ {0,3}---[ \t]*$/.test(doc.sliceString(block.from, block.to));
+
+function inMarkdownPreview(state: EditorState): boolean {
+  return state.field(editorLivePreviewField, false) === true && state.field(editorInfoField, false)?.file?.extension === "md";
+}
+
+class DividerWidget extends WidgetType {
+  constructor(private readonly selected: boolean) { super(); }
+  override eq(other: DividerWidget): boolean { return this.selected === other.selected; }
+  override get estimatedHeight(): number { return 12; }
+  toDOM(view: EditorView): HTMLElement {
+    const row = view.dom.ownerDocument.createElement("div");
+    row.className = "hr cm-line naitflow-divider";
+    this.updateDOM(row);
+    row.append(row.ownerDocument.createElement("br"), row.ownerDocument.createElement("hr"));
+    return row;
+  }
+  override updateDOM(row: HTMLElement): boolean {
+    row.classList.toggle("naitflow-block-selected", this.selected);
+    row.classList.toggle("naitflow-divider-selected", this.selected);
+    return true;
+  }
+  override ignoreEvent(): boolean { return false; }
+}
+
+const dividerLine = Decoration.replace({ block: true, widget: new DividerWidget(false) });
+const selectedDivider = Decoration.replace({ block: true, widget: new DividerWidget(true) });
+const dividerGap = Decoration.line({ class: "naitflow-divider-gap" });
+
+function findDividers(state: EditorState) {
+  const text = inMarkdownPreview(state) ? state.doc.toString() : "";
+  const parsed = /^ {0,3}---[ \t]*$/m.test(text) ? markdownBlocks(text) : [];
+  const blocks: MarkdownBlock[] = [];
+  const gaps = [];
+  for (const [index, block] of parsed.entries()) {
+    if (!dashDivider(state.doc, block)) continue;
+    blocks.push(block);
+    const previous = parsed[index - 1];
+    if (previous?.kind === "paragraph" && state.sliceDoc(previous.to, block.from) === "\n\n") {
+      gaps.push(dividerGap.range(block.from - 1));
+    }
+  }
+  const ranges = blocks.map(block => dividerLine.range(block.from, block.to));
+  return { blocks, gaps, atoms: Decoration.set(ranges), display: Decoration.set([...gaps, ...ranges], true) };
+}
+
+const dividerBlocks = StateField.define({
+  create: findDividers,
+  update(value, transaction) {
+    return transaction.docChanged || inMarkdownPreview(transaction.startState) !== inMarkdownPreview(transaction.state)
+      ? findDividers(transaction.state) : value;
+  }
+});
+
 const selectedBlock = StateField.define<readonly MarkdownBlock[] | null>({
   create: () => null,
   update(block, tr) {
     for (const effect of tr.effects) if (effect.is(selectBlock)) return effect.value;
     return tr.docChanged ? null : block;
   },
-  provide: field => EditorView.decorations.compute([field], state => {
+  provide: field => Prec.highest(EditorView.decorations.compute([field, editorLivePreviewField], state => {
     const blocks = state.field(field);
     if (!blocks) return Decoration.none;
     const rows = [];
     for (const block of blocks) {
+      if (inMarkdownPreview(state) && dashDivider(state.doc, block)) continue;
       const first = state.doc.lineAt(block.from).number;
       const last = state.doc.lineAt(block.to).number;
       const type = block.listKind === "bullet" ? " is-bulleted" : block.kind === "paragraph" ? " is-paragraph" : "";
@@ -42,8 +99,53 @@ const selectedBlock = StateField.define<readonly MarkdownBlock[] | null>({
       }
     }
     return Decoration.set(rows);
-  })
+  }))
 });
+
+const dividerDecorations = Prec.highest(EditorView.decorations.compute([dividerBlocks, selectedBlock], state => {
+  const { blocks, gaps, display } = state.field(dividerBlocks);
+  const selection = state.field(selectedBlock);
+  if (!selection || !blocks.length) return display;
+  const selected = new Set(selection.map(block => block.from));
+  return Decoration.set([...gaps, ...blocks.map(block =>
+    (selected.has(block.from) ? selectedDivider : dividerLine).range(block.from, block.to))], true);
+}));
+
+const keepCaretOffDivider = EditorState.transactionFilter.of(transaction => {
+  const { main, ranges } = transaction.newSelection;
+  if ((!transaction.selection && !transaction.docChanged) || ranges.length !== 1 || !main.empty ||
+    !/^ {0,3}---[ \t]*$/.test(transaction.newDoc.lineAt(main.head).text)) return transaction;
+  const { state } = transaction;
+  if (state.readOnly || !state.facet(EditorView.editable) || !inMarkdownPreview(state)) return transaction;
+  const { blocks } = state.field(dividerBlocks);
+  const index = blocks.findIndex(block => main.head >= block.from && main.head <= block.to);
+  if (index < 0) return transaction;
+  const block = blocks[index]!;
+  let before = block.from - 1;
+  let after = block.to + 1;
+  for (let i = index - 1; blocks[i]?.to === before; i--) before = blocks[i]!.from - 1;
+  for (let i = index + 1; blocks[i]?.from === after; i++) after = blocks[i]!.to + 1;
+  const goingUp = transaction.startState.selection.main.head > main.head;
+  const anchor = (goingUp && before >= 0) || after > transaction.newDoc.length ? before : after;
+  return anchor < 0 ? transaction : [transaction, { selection: { anchor }, sequential: true }];
+});
+
+function backspaceBelowDivider(view: EditorView): boolean {
+  const { state } = view;
+  const { main, ranges } = state.selection;
+  if (state.readOnly || !state.facet(EditorView.editable) || ranges.length !== 1 || !main.empty) return false;
+  const line = state.doc.lineAt(main.head);
+  if (line.length || line.number === 1) return false;
+  const divider = state.field(dividerBlocks).blocks.find(block => block.to + 1 === line.from);
+  if (!divider) return false;
+  if (line.number < state.doc.lines) {
+    view.dispatch({ changes: { from: line.from, to: line.from + 1 }, selection: { anchor: line.from },
+      userEvent: "delete.backward", scrollIntoView: true });
+  } else {
+    view.dispatch({ effects: selectBlock.of([divider]), userEvent: "select" });
+  }
+  return true;
+}
 
 class BlockDragView {
   blockSpacing = Decoration.none;
@@ -59,6 +161,7 @@ class BlockDragView {
   private rangeDrag?: { pointer: number; anchor: number; end: number | null; x: number; y: number; fromBelow: boolean };
   private menu?: Menu;
   private frame = 0;
+  private controlsFrame = 0;
   private leaveTimer?: number;
 
   constructor(private readonly view: EditorView) {
@@ -76,6 +179,7 @@ class BlockDragView {
     this.handle.type = "button";
     this.handle.className = "clickable-icon naitflow-block-handle";
     setTooltip(this.handle, t("blockDragHint"), { placement: "bottom", classes: ["naitflow-block-handle-tooltip"], gap: 6 });
+    this.handle.setAttribute("aria-label", t("blockDragHint"));
     this.handle.setAttribute("aria-haspopup", "menu");
     this.handle.setAttribute("aria-keyshortcuts", "Alt+ArrowUp Alt+ArrowDown");
     this.handle.draggable = false;
@@ -113,11 +217,15 @@ class BlockDragView {
       if (this.drag) { this.stopDrag(); new Notice(t("blockDragChanged")); }
     }
     if (update.docChanged ||
+        literalStarLayout(update.startState) !== literalStarLayout(update.state) ||
         update.startState.field(editorLivePreviewField, false) !== update.state.field(editorLivePreviewField, false) ||
         update.startState.field(editorInfoField, false)?.file !== update.state.field(editorInfoField, false)?.file) {
       this.updateBlockSpacing();
     }
     if (update.docChanged || update.viewportChanged || update.geometryChanged || update.selectionSet) this.hide();
+    if (update.startState.field(selectedBlock) !== update.state.field(selectedBlock) || update.geometryChanged) {
+      this.positionSelectedDivider();
+    }
   }
 
   private editable(): boolean {
@@ -135,8 +243,9 @@ class BlockDragView {
       this.blockSpacing = Decoration.none;
       return;
     }
+    const blocks = literalStarLayout(state) ?? this.getBlocks();
     const rows = [];
-    for (const block of this.getBlocks()) {
+    for (const block of blocks) {
       if (block.listKind === "bullet") {
         rows.push(bulletBlockStart.range(block.from), bulletBlockEnd.range(state.doc.lineAt(block.to).from));
       } else if (block.kind === "paragraph") {
@@ -164,7 +273,12 @@ class BlockDragView {
     const blocks = this.getBlocks();
     const index = blocks.findIndex(block => position >= block.from && position <= block.to);
     if (index < 0) { this.hide(); return; }
-    const block = blocks[index]!;
+    this.showControls(index);
+  };
+
+  private showControls(index: number): void {
+    const block = this.getBlocks()[index]!;
+    const divider = inMarkdownPreview(this.view.state) && dashDivider(this.view.state.doc, block);
     const coordinates = this.view.coordsAtPos(block.from);
     const clip = this.view.scrollDOM.getBoundingClientRect();
     if (!coordinates || coordinates.top < clip.top || coordinates.top >= clip.bottom) { this.hide(); return; }
@@ -181,8 +295,22 @@ class BlockDragView {
     const hasWiderHighlight = block.kind === "paragraph" || block.listKind === "bullet";
     const highlightInset = hasWiderHighlight && this.view.state.field(editorLivePreviewField, false) ? 1 : 0;
     this.controls.style.left = `${controlsLeft - highlightInset}px`;
-    this.controls.style.top = `${coordinates.top}px`;
-  };
+    const rowBox = this.view.lineBlockAt(block.from);
+    const y = divider ? this.view.documentTop + rowBox.top + (rowBox.height - this.handle.offsetHeight) / 2 : coordinates.top;
+    this.controls.style.top = `${y}px`;
+  }
+
+  private positionSelectedDivider(): void {
+    this.win.cancelAnimationFrame(this.controlsFrame);
+    this.controlsFrame = this.win.requestAnimationFrame(() => {
+      this.controlsFrame = 0;
+      if (this.drag || this.menu || this.rangeDrag || !this.editable() || !inMarkdownPreview(this.view.state)) return;
+      const selected = this.view.state.field(selectedBlock);
+      if (selected?.length !== 1 || !dashDivider(this.view.state.doc, selected[0]!)) return;
+      const index = this.getBlocks().findIndex(block => block.from === selected[0]!.from);
+      if (index >= 0) this.showControls(index);
+    });
+  }
 
   private readonly onLeave = (event: PointerEvent): void => {
     if (this.drag) return;
@@ -197,7 +325,9 @@ class BlockDragView {
     this.leaveTimer = undefined;
   };
 
-  private readonly onScroll = (): void => { if (!this.drag) this.hide(); };
+  private readonly onScroll = (): void => {
+    if (!this.drag) { this.hide(); this.positionSelectedDivider(); }
+  };
 
   private hide(): void {
     if (this.drag) return;
@@ -231,7 +361,19 @@ class BlockDragView {
     this.view.focus();
     this.rangeDrag = { pointer: event.pointerId, anchor, end: null, x: event.clientX, y: event.clientY, fromBelow };
     this.view.dom.setPointerCapture(event.pointerId);
+    const belowDivider = fromBelow ? this.caretBelowLastDivider(event.clientY) : null;
+    if (belowDivider !== null) {
+      this.view.dispatch({ selection: EditorSelection.cursor(belowDivider), userEvent: "select.pointer" });
+    }
   };
+
+  private caretBelowLastDivider(y: number): number | null {
+    const { state } = this.view;
+    const divider = state.field(dividerBlocks).blocks.at(-1);
+    if (!divider || !/^\n+$/.test(state.sliceDoc(divider.to))) return null;
+    const line = this.view.lineBlockAtHeight(y - this.view.documentTop);
+    return Math.max(divider.to + 1, line.from);
+  }
 
   private blockByHeight(y: number): number {
     const line = this.view.lineBlockAtHeight(y - this.view.documentTop);
@@ -256,7 +398,7 @@ class BlockDragView {
     this.stopRange();
     if (event.type === "pointerup" && range.fromBelow && range.end === null &&
         Math.hypot(event.clientX - range.x, event.clientY - range.y) < 4) {
-      const pos = this.view.posAtCoords({ x: event.clientX, y: event.clientY }, false);
+      const pos = this.caretBelowLastDivider(event.clientY) ?? this.view.posAtCoords({ x: event.clientX, y: event.clientY }, false);
       this.view.dispatch({ selection: EditorSelection.cursor(pos), userEvent: "select.pointer" });
     }
   };
@@ -269,7 +411,9 @@ class BlockDragView {
 
   private readonly clearBlockOnPointer = (event: PointerEvent): void => {
     // Keep selection on the click that dismisses the native menu.
-    if (this.menu || this.controls.contains(event.target as Node) || !this.view.state.field(selectedBlock)) return;
+    if (this.menu || this.controls.contains(event.target as Node) ||
+      (event.target as Element | null)?.closest?.(".naitflow-divider-selected") ||
+      !this.view.state.field(selectedBlock)) return;
     this.view.dispatch({ effects: selectBlock.of(null) });
   };
 
@@ -282,6 +426,17 @@ class BlockDragView {
   private readonly onMarkerPointer = (event: PointerEvent): void => {
     if (event.button !== 0 || event.shiftKey || !this.view.state.field(editorLivePreviewField, false) || !this.editable()) return;
     const element = event.target as HTMLElement;
+    const rule = element.closest?.(".naitflow-divider");
+    if (rule) {
+      const { state } = this.view;
+      const pos = this.view.posAtDOM(rule);
+      const block = this.getBlocks().find(block => block.from <= pos && pos <= block.to && dashDivider(state.doc, block));
+      if (!block) return;
+      event.preventDefault();
+      this.view.focus();
+      this.view.dispatch({ effects: selectBlock.of([block]), userEvent: "select.pointer" });
+      return;
+    }
     const marker = element.closest?.(".cm-formatting-list-ul");
     const row = marker?.closest(".HyperMD-list-line:not(.HyperMD-task-line, .HyperMD-codeblock)");
     if (!row) return;
@@ -398,10 +553,26 @@ class BlockDragView {
 
   private readonly onCancel = (): void => { this.stopDrag(); };
   private readonly onDragKey = (event: KeyboardEvent): void => {
-    if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); this.stopDrag(); }
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      const source = this.drag && this.getBlocks()[this.drag.source];
+      this.stopDrag();
+      if (source && inMarkdownPreview(this.view.state) && dashDivider(this.view.state.doc, source)) {
+        this.view.dispatch({ effects: selectBlock.of(null) });
+      }
+    }
   };
 
   private readonly onHandleKey = (event: KeyboardEvent): void => {
+    const selection = this.view.state.field(selectedBlock);
+    if (event.key === "Escape" && selection?.length === 1 && inMarkdownPreview(this.view.state) &&
+      dashDivider(this.view.state.doc, selection[0]!)) {
+      event.preventDefault();
+      this.view.focus();
+      this.view.dispatch({ effects: selectBlock.of(null) });
+      return;
+    }
     if (this.current === null || !this.editable()) return;
     if (event.altKey && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
       event.preventDefault();
@@ -438,9 +609,24 @@ class BlockDragView {
   }
 
   private move(source: number, boundary: number): void {
-    const change = moveMarkdownBlock(this.view.state.doc.toString(), this.getBlocks(), source, boundary);
+    const { state } = this.view;
+    const blocks = this.getBlocks();
+    const change = moveMarkdownBlock(state.doc.toString(), blocks, source, boundary);
     if (!change) return;
-    this.view.dispatch({ changes: { from: change.from, to: change.to, insert: change.insert }, selection: EditorSelection.cursor(change.selection), userEvent: "move.drop", scrollIntoView: true });
+    const moved = blocks[source]!;
+    const preview = inMarkdownPreview(state);
+    // An ordinary block moving down can also leave a divider at the start of the file.
+    const prefix = preview && change.from === 0 && /^ {0,3}---[ \t]*\n/.test(change.insert) ? "\n" : "";
+    const suffix = preview && change.to === state.doc.length && /(?:^|\n) {0,3}---[ \t]*$/.test(change.insert) ? "\n" : "";
+    const from = change.selection + prefix.length;
+    const rule = preview && dashDivider(state.doc, moved);
+    this.view.dispatch({
+      changes: { from: change.from, to: change.to, insert: prefix + change.insert + suffix },
+      selection: EditorSelection.cursor(rule ? Math.max(0, from - 1) : from),
+      effects: rule ? selectBlock.of([{ ...moved, from, to: from + moved.to - moved.from }]) : [],
+      userEvent: "move.drop",
+      scrollIntoView: true
+    });
     this.view.focus();
   }
 
@@ -465,6 +651,7 @@ class BlockDragView {
     this.menu?.hide();
     this.stopDrag();
     this.stopRange();
+    this.win.cancelAnimationFrame(this.controlsFrame);
     this.document.removeEventListener("pointerdown", this.clearBlockOnPointer, true);
     this.view.dom.removeEventListener("pointermove", this.onHover);
     this.view.dom.removeEventListener("pointerdown", this.onRangeStart, true);
@@ -489,6 +676,10 @@ const textSelectionClass = EditorView.editorAttributes.of(view =>
   view.state.selection.ranges.some(range => !range.empty) ? { class: "naitflow-text-selected" } : null
 );
 
-export const blockDragExtension = [selectedBlock, textSelectionClass, ViewPlugin.fromClass(BlockDragView, {
+export const blockDragExtension = [
+  selectedBlock, dividerBlocks, dividerDecorations, keepCaretOffDivider,
+  EditorView.atomicRanges.of(view => view.state.field(dividerBlocks).atoms),
+  Prec.highest(keymap.of([{ key: "Backspace", run: backspaceBelowDivider }])),
+  textSelectionClass, ViewPlugin.fromClass(BlockDragView, {
   decorations: view => view.blockSpacing
 })];

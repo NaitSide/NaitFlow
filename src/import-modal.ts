@@ -20,6 +20,25 @@ declare global {
   }
 }
 
+export function protectImportBackdrop(modal: Modal): AbortController {
+  const lifetime = new AbortController();
+  modal.containerEl.addEventListener("click", (event) => {
+    if (!event.composedPath().includes(modal.modalEl)) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  }, { capture: true, signal: lifetime.signal });
+  return lifetime;
+}
+
+export function showImportResultCounts(parent: HTMLElement, rows: ReadonlyArray<readonly [string, number]>): void {
+  const counts = parent.createEl("dl", { cls: "naitflow-import-result-counts" });
+  for (const [label, value] of rows) {
+    counts.createEl("dt", { text: label });
+    counts.createEl("dd", { text: String(value) });
+  }
+}
+
 export function chooseImportArchive(plugin: NaitFlowPlugin): void {
   if (Platform.isDesktopApp && window.electron?.remote?.dialog) {
     const paths = window.electron.remote.dialog.showOpenDialogSync({
@@ -78,6 +97,7 @@ async function openImportPreview(plugin: NaitFlowPlugin, file: File): Promise<vo
 }
 
 class ImportPreviewModal extends Modal {
+  private backdrop?: AbortController;
   private running = false;
   private finished = false;
 
@@ -86,12 +106,14 @@ class ImportPreviewModal extends Modal {
   }
 
   override onOpen(): void {
+    this.backdrop = protectImportBackdrop(this);
     this.modalEl.addClass("naitflow-modal", "naitflow-import-modal");
     this.setTitle(t("importData"));
     this.renderPreview();
   }
 
   override onClose(): void {
+    this.backdrop?.abort();
     this.contentEl.empty();
     if (!this.running) void this.plan.close();
   }

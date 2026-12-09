@@ -9,8 +9,10 @@ import { createSubpagePreviews, subpageTargetAttribute } from "./subpage-preview
 const rowClass = "naitflow-subpage-link-row";
 const spacer = Decoration.line({ class: "naitflow-subpage-link-spacer" });
 const refreshTargets = StateEffect.define<null>();
+const movingSubpageLinks = new WeakMap<App, { parent: TFile; child: TFile; target: string }>();
+const refreshSubpageEditors = new WeakMap<App, () => void>();
 
-function findSubpage(app: App, link: string, source: string, encoded = false): TFile | undefined {
+function resolvePageLink(app: App, link: string, source: string, encoded: boolean): TFile | undefined {
   let { path, subpath } = parseLinktext(link);
   if (!path || subpath || /^[a-z][a-z\d+.-]*:/i.test(path)) return;
   if (encoded) {
@@ -19,6 +21,14 @@ function findSubpage(app: App, link: string, source: string, encoded = false): T
   }
   const target = app.metadataCache.getFirstLinkpathDest(path, source);
   if (!target || target.extension !== "md" || target.path === source) return;
+  return target;
+}
+
+function findSubpage(app: App, link: string, source: string, encoded = false): TFile | undefined {
+  const target = resolvePageLink(app, link, source, encoded);
+  const moving = movingSubpageLinks.get(app);
+  if (moving?.parent.path === source && (target === moving.child || link === moving.target)) return moving.child;
+  if (!target) return;
   if (target.parent?.path === pageFolderPath(source)) return target;
   // Match the tree: a physical parent takes precedence over the legacy property.
   if (target.parent && app.vault.getFileByPath(`${target.parent.path}.md`)) return;
@@ -67,17 +77,17 @@ class SubpageLink extends WidgetType {
   }
 }
 
-function standaloneLinks(doc: string): Map<number, { target: string; encoded: boolean }> {
-  const links = new Map<number, { target: string; encoded: boolean }>();
+function standaloneLinks(doc: string): Map<number, { target: string; encoded: boolean; label?: string }> {
+  const links = new Map<number, { target: string; encoded: boolean; label?: string }>();
   for (const block of markdownBlocks(doc)) {
     if (block.kind !== "paragraph") continue;
     let from = block.from;
     for (const line of doc.slice(block.from, block.to).split("\n")) {
       const text = line.trim();
-      const wiki = /^\[\[([^\]\n|]+)(?:\|[^\]\n]*)?\]\]$/.exec(text)?.[1];
-      const markdown = /^\[[^\]\n]*\]\((?:<([^<>\n]+)>|([^\s()]+))\)$/.exec(text);
-      const target = wiki ?? markdown?.[1] ?? markdown?.[2];
-      if (target) links.set(from, { target, encoded: !wiki });
+      const wiki = /^\[\[([^\]\n|]+)(?:\|([^\]\n]*))?\]\]$/.exec(text);
+      const markdown = /^\[((?:\\.|[^\]\\\n])*)\]\((?:<([^<>\n]+)>|([^\s()]+))\)$/.exec(text);
+      const target = wiki?.[1] ?? markdown?.[2] ?? markdown?.[3];
+      if (target) links.set(from, { target, encoded: !wiki, label: wiki?.[2] ?? markdown?.[1] });
       from += line.length + 1;
     }
   }
@@ -96,6 +106,66 @@ export async function addSubpageLink(app: App, parent: TFile, child: TFile): Pro
     const separator = !content || content.endsWith(newline + newline) ? "" : content.endsWith(newline) ? newline : newline + newline;
     return content + separator + markdown + newline;
   });
+}
+
+interface SubpageLinkRemoval {
+  remove(): Promise<void>;
+  restore(): Promise<void>;
+  release(): void;
+}
+
+export async function prepareSubpageLinkRemoval(app: App, parent: TFile, child: TFile): Promise<SubpageLinkRemoval | undefined> {
+  const isDefaultLabel = (label?: string): boolean =>
+    label === undefined || label.trim().replace(/\\([\\\[\]])/g, "$1") === child.basename;
+  const source = await app.vault.read(parent);
+  const original = [...standaloneLinks(source)].find(([, link]) =>
+    isDefaultLabel(link.label) && resolvePageLink(app, link.target, parent.path, link.encoded) === child);
+  if (!original) return;
+  const lineEnd = (content: string, from: number): number => {
+    const end = content.indexOf("\n", from);
+    return end < 0 ? content.length : end + 1;
+  };
+  const originalLine = source.slice(original[0], lineEnd(source, original[0])).trim();
+  const moving = { parent, child, target: original[1].target };
+  movingSubpageLinks.set(app, moving);
+  let removed: { before: string; after: string; line: string } | undefined;
+  return {
+    async remove() {
+      await app.vault.process(parent, (content) => {
+        const candidates = [...standaloneLinks(content)].filter(([, link]) => isDefaultLabel(link.label));
+        const match = candidates.find(([from]) => content.slice(from, lineEnd(content, from)).trim() === originalLine)
+          ?? candidates.find(([, link]) => resolvePageLink(app, link.target, parent.path, link.encoded) === child);
+        if (!match) return content;
+        const [from] = match;
+        const before = content.slice(0, from);
+        let after = content.slice(lineEnd(content, from));
+        if (!before || /\r?\n[ \t]*\r?\n$/.test(before)) after = after.replace(/^[ \t]*\r?\n/, "");
+        const updated = before + after;
+        removed = { before: content, after: updated, line: content.slice(from, lineEnd(content, from)).trim() };
+        return updated;
+      });
+    },
+    async restore() {
+      if (!removed) return;
+      const { before, after, line } = removed;
+      await app.vault.process(parent, (content) => {
+        if (content === after) return before;
+        // Keep edits made while the move was in progress.
+        for (const [from, link] of standaloneLinks(content)) {
+          if (content.slice(from, lineEnd(content, from)).trim() === line
+            || (isDefaultLabel(link.label) && resolvePageLink(app, link.target, parent.path, link.encoded) === child)) return content;
+        }
+        const newline = content.includes("\r\n") ? "\r\n" : "\n";
+        const separator = !content || content.endsWith(newline + newline) ? "" : content.endsWith(newline) ? newline : newline + newline;
+        return content + separator + line + newline;
+      });
+    },
+    release() {
+      if (movingSubpageLinks.get(app) !== moving) return;
+      movingSubpageLinks.delete(app);
+      refreshSubpageEditors.get(app)?.();
+    }
+  };
 }
 
 function readingPageLinks(paragraph: HTMLElement): HTMLElement[] {
@@ -243,6 +313,7 @@ export function registerSubpageLinkHover(plugin: Plugin): void {
       if (!disposed) for (const editor of editors) editor.dispatch({ effects: refreshTargets.of(null) });
     });
   };
+  refreshSubpageEditors.set(app, refreshEditors);
   plugin.registerEvent(app.metadataCache.on("resolved", refreshEditors));
   plugin.registerEvent(app.vault.on("rename", file => {
     refreshEditors();
@@ -292,6 +363,8 @@ export function registerSubpageLinkHover(plugin: Plugin): void {
   });
   plugin.register(() => {
     disposed = true;
+    refreshSubpageEditors.delete(app);
+    movingSubpageLinks.delete(app);
     for (const [row, entry] of readingRows) cleanRow(row, entry.restore);
   });
 }

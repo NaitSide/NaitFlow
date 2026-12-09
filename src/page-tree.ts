@@ -6,6 +6,7 @@ import type NaitFlowPlugin from "./main";
 import { NaitFlowTrashPopover } from "./trash-modal";
 
 export const VIEW_TYPE_NAITFLOW = "naitflow-pages";
+const TRASH_CACHE_ROOT = ".naitflow_trash";
 
 interface PageNode {
   file: TFile;
@@ -105,6 +106,7 @@ export class NaitFlowTreeView extends ItemView {
   }
 
   render(): void {
+    if (this.plugin.treeRefreshDeferred) return;
     if (this.draggedPage) {
       this.renderAfterDrag = true;
       return;
@@ -137,6 +139,9 @@ export class NaitFlowTreeView extends ItemView {
     trash.onclick = (event) => {
       this.containerEl.addClass("naitflow-trash-open");
       new NaitFlowTrashPopover(this.app, this.plugin, () => this.containerEl.removeClass("naitflow-trash-open")).open(event);
+      void this.ensureTrashCacheFolder(TRASH_CACHE_ROOT).catch((error: unknown) => {
+        console.error("NaitFlow: failed to create trash folder", error);
+      });
     };
     this.treeFooter = footer;
   }
@@ -438,31 +443,32 @@ export class NaitFlowTreeView extends ItemView {
     const originalFolderPath = pageFolderPath(file.path);
     const folder = this.app.vault.getAbstractFileByPath(pageFolderPath(file.path));
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-    const cacheRootPath = normalizePath(`.naitflow-trash/${id}`);
+    const cacheRootPath = normalizePath(`${TRASH_CACHE_ROOT}/${id}`);
     const trashedFilePath = normalizePath(`${cacheRootPath}/page.md`);
     const trashedFolderPath = folder instanceof TFolder ? normalizePath(`${cacheRootPath}/page`) : undefined;
     try {
       await this.copyFileToTrashCache(file.path, trashedFilePath);
       if (folder instanceof TFolder && trashedFolderPath) await this.copyFolderToTrashCache(folder, trashedFolderPath);
-      if (!await this.app.fileManager.promptForDeletion(file)) {
-        await this.removeTrashCache(cacheRootPath);
-        return;
-      }
-      await this.plugin.addTrashRecord({
-        id,
-        title,
-        icon: readPageMeta(this.app, file).icon,
-        originalFilePath,
-        originalFolderPath: folder instanceof TFolder ? originalFolderPath : undefined,
-        trashedFilePath,
-        trashedFolderPath,
-        cacheRootPath,
-        deletedAt: Date.now()
+      await this.plugin.withDeferredTreeRefresh(async () => {
+        if (!await this.app.fileManager.promptForDeletion(file)) {
+          await this.removeTrashCache(cacheRootPath);
+          return;
+        }
+        await this.plugin.addTrashRecord({
+          id,
+          title,
+          icon: readPageMeta(this.app, file).icon,
+          originalFilePath,
+          originalFolderPath: folder instanceof TFolder ? originalFolderPath : undefined,
+          trashedFilePath,
+          trashedFolderPath,
+          cacheRootPath,
+          deletedAt: Date.now()
+        });
+        if (folder instanceof TFolder && this.app.vault.getAbstractFileByPath(folder.path) === folder) {
+          await this.app.vault.delete(folder, true);
+        }
       });
-      if (folder instanceof TFolder && this.app.vault.getAbstractFileByPath(folder.path) === folder) {
-        await this.app.vault.delete(folder, true);
-      }
-      this.plugin.refreshUi();
     } catch (error) {
       console.error("NaitFlow: failed to move page to trash", error);
       new Notice(t("deletePageFailed", { error: String(error) }));
@@ -470,7 +476,7 @@ export class NaitFlowTreeView extends ItemView {
   }
 
   private async copyFileToTrashCache(sourcePath: string, targetPath: string): Promise<void> {
-    await this.ensureTrashCacheParent(targetPath);
+    await this.ensureTrashCacheFolder(targetPath.slice(0, targetPath.lastIndexOf("/")));
     await this.app.vault.adapter.writeBinary(targetPath, await this.app.vault.adapter.readBinary(sourcePath));
   }
 
@@ -484,13 +490,18 @@ export class NaitFlowTreeView extends ItemView {
     }
   }
 
-  private async ensureTrashCacheParent(path: string): Promise<void> {
+  private async ensureTrashCacheFolder(path: string): Promise<void> {
     const adapter = this.app.vault.adapter;
-    const parts = path.split("/").slice(0, -1);
+    const parts = path.split("/");
     let current = "";
     for (const part of parts) {
       current = current ? `${current}/${part}` : part;
-      if (!await adapter.exists(current)) await adapter.mkdir(current);
+      if (await adapter.exists(current)) continue;
+      try {
+        await adapter.mkdir(current);
+      } catch (error) {
+        if ((await adapter.stat(current))?.type !== "folder") throw error;
+      }
     }
   }
 

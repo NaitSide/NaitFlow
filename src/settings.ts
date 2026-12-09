@@ -10,6 +10,7 @@ export interface NaitFlowSettings {
   recentEmoji: string[];
   recentIcons: string[];
   openTreeOnStartup: boolean;
+  markdownAutoPairDefaultApplied?: boolean;
   pageOrder: string[];
   trashRecords: NaitFlowTrashRecord[];
   buildinImport?: BuildinImportState;
@@ -48,8 +49,8 @@ export class NaitFlowSettingTab extends PluginSettingTab {
   override display(): void {
     this.hide();
     this.containerEl.empty();
+    this.containerEl.addClass("naitflow-settings");
     this.containerEl.createEl("h2", { text: "NaitFlow" });
-    this.containerEl.createEl("p", { cls: "naitflow-settings-intro", text: t("settingsIntro") });
 
     this.containerEl.createEl("h3", { text: t("importData") });
     new Setting(this.containerEl)
@@ -85,19 +86,33 @@ export class NaitFlowSettingTab extends PluginSettingTab {
         await this.plugin.saveSettings();
       }));
 
-    new Setting(this.containerEl)
+    const unsplash = new Setting(this.containerEl)
       .setName("Unsplash Access Key")
-      .setDesc(t("unsplashKeyDesc"))
+      .setClass("naitflow-unsplash-key-setting")
       .addText((text) => {
         text.inputEl.type = "password";
+        text.inputEl.setAttribute("aria-label", "Unsplash Access Key");
+        text.inputEl.setAttribute("aria-describedby", "naitflow-unsplash-key-help");
         text.setPlaceholder(t("unsplashKeyPlaceholder")).setValue(this.plugin.settings.unsplashAccessKey).onChange(async (value) => {
           this.plugin.settings.unsplashAccessKey = value.trim();
           await this.plugin.saveSettings();
         });
       });
+    const unsplashHelp = unsplash.controlEl.createDiv({
+      cls: "naitflow-notion-help naitflow-unsplash-key-help",
+      text: t("unsplashKeyDesc") + " ",
+      attr: { id: "naitflow-unsplash-key-help" }
+    });
+    unsplashHelp.createEl("a", {
+      href: "https://unsplash.com/",
+      text: "Unsplash",
+      attr: { target: "_blank", rel: "noopener noreferrer" }
+    });
+    unsplashHelp.appendText(".");
 
     new Setting(this.containerEl)
       .setName(t("openTreeOnStartup"))
+      .setDesc(t("openTreeOnStartupDesc"))
       .addToggle((toggle) => toggle.setValue(this.plugin.settings.openTreeOnStartup).onChange(async (value) => {
         this.plugin.settings.openTreeOnStartup = value;
         await this.plugin.saveSettings();

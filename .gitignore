@@ -1,32 +1,31 @@
-# Dependencies and generated local files
 node_modules/
-*.tsbuildinfo
-*.log
+BACK_UP/
 /backup/
 /backups/
-/BACK_UP/
 /TMP/
 /release/
 /dist/
 *.zip
 
-# Local project instructions and notes
+# Local project instructions and notes.
 AGENTS.md
 /AGENTS_NaitFlow/
 .agents/
 .codex/
 .claude/
 .github/copilot-instructions.md
-/PUBLISHING.md
 /CHANGELOG.md
 /local-transfer-report.json
 /docs/images/unsplash-application-keys-blurred.png
 
-# Vault state and credentials
+# Local Obsidian and plugin state. May contain API keys.
 .obsidian/
+data.json
+.naitflow_trash/
 .naitflow-trash/
 .trash/
-data.json
+
+# Local environment and logs.
 .env
 .env.*
 .npmrc
@@ -37,10 +36,13 @@ secrets.json
 *.pem
 *.pfx
 *.p12
+*.log
+*.tsbuildinfo
 
-# Editor and operating-system files
+# Editor and operating-system files.
 .idea/
 .vscode/
 .DS_Store
 Thumbs.db
 desktop.ini
+/PUBLISHING.md

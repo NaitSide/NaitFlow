@@ -22,7 +22,7 @@ __export(main_exports, {
   default: () => NaitFlowPlugin
 });
 module.exports = __toCommonJS(main_exports);
-var import_obsidian21 = require("obsidian");
+var import_obsidian24 = require("obsidian");
 
 // src/cover-picker.ts
 var import_obsidian4 = require("obsidian");
@@ -34,24 +34,29 @@ var import_obsidian2 = require("obsidian");
 var import_obsidian = require("obsidian");
 var EN = {
   buildinImport: "From Buildin (API)",
-  buildinImportDesc: "Import a Markdown archive and restore covers and icons through the API.",
+  buildinImportDesc: "Import a Markdown archive + download covers and icons through the API.",
   buildinZipStage: "1. Import ZIP archive",
   buildinZipStageDesc: "Text, photos, files",
   buildinZipNoArchive: "No archive selected",
   buildinZipInvalid: "Choose a Buildin ZIP archive with .md files (Markdown).",
   buildinZipProgress: "Importing ZIP: {current}/{total} notes and attachments",
   buildinZipComplete: "ZIP imported. Notes: {pages}. Attachments: {attachments}.",
+  buildinZipImported: "ZIP imported",
+  buildinZipNotes: "Notes:",
+  buildinZipAttachments: "Attachments:",
   buildinAwaitZip: "Available after the ZIP import finishes.",
   buildinAwaitIntegration: "Connect the integration to restore covers and icons.",
   buildinArtworkStage: "2. Restore covers and icons through the API",
-  buildinArtworkSourceHelp: "Enter a link to a page from this archive to verify the integration\u2019s access.",
+  buildinArtworkSourceHelp: "Enter a link to a page from the archive to download covers and icons.",
   buildinPageNotInArchive: "This page is missing from the imported ZIP. Enter a link to a page from that ZIP.",
-  buildinArtworkStart: "Restore appearance",
+  buildinArtworkStart: "Download appearance",
+  buildinArtworkFailed: "Could not download appearance",
   buildinArtworkApplying: "Restoring covers and icons\u2026",
   buildinAppearanceProgress: "Appearance {current}/{total}: {title}",
   buildinArtworkResult: "Appearance restored. Icons: {icons}. Covers: {covers}. Errors: {count}.",
   buildinArtworkComplete: "Appearance restoration complete",
-  buildinArtworkCounts: "Icons: {icons}. Covers: {covers}.",
+  buildinArtworkIcons: "Icons:",
+  buildinArtworkCovers: "Covers:",
   buildinArtworkErrorCount: "Errors: {count}",
   buildinArtworkErrors: "View errors",
   buildinArtworkPageError: "Could not restore the cover and icon. {reason}",
@@ -72,13 +77,12 @@ var EN = {
   buildinClientId: "Client ID",
   buildinClientSecret: "Client Secret",
   buildinAuthorize: "Connect integration",
-  buildinCheckPage: "Check page",
   buildinCredentialsRequired: "Enter the Client ID and Client Secret from your Buildin integration.",
   buildinAuthorizing: "Waiting for authorization in the browser\u2026",
-  buildinAuthorized: "Integration connected. Enter a Buildin page link and click Check page.",
+  buildinAuthorized: "Integration connected.",
   buildinChecking: "Reading the Buildin page\u2026",
   buildinInvalidPage: "Enter a Buildin page link or its ID.",
-  buildinPageChecked: "\u2713 Page checked",
+  buildinPageCheckFailed: "Could not check the page",
   buildinIconNotImported: "Icon could not be downloaded",
   buildinCoverNotImported: "Cover could not be downloaded",
   buildinImportLog: "Import log",
@@ -100,46 +104,56 @@ var EN = {
   buildinOAuthReturn: "Authorization code received. You can return to Obsidian.",
   buildinPortError: "Could not open port 8765. Close any other Buildin authorization window and try again.",
   buildinBrowserError: "Could not open the browser for Buildin authorization.",
-  buildinSourcePage: "Buildin page link",
+  buildinSourcePage: "Enter the Buildin page link",
   otherSettings: "Other settings",
   notionImport: "From Notion (API)",
-  notionLimitations: "Import details",
-  notionImportDesc: "Transfer a page and its subpages directly, with icons, covers, and attachments.",
+  notionLimitations: "What gets imported",
+  notionImportDesc: "Transfer pages and subpages with icons, covers, and files.",
   notionConnect: "Connect",
-  notionSetup: "Create an internal integration with Read content access, then add it to the source page using Connections. The token is kept in memory only and cleared when you close this window.",
+  notionCopyName: "Copy name",
+  notionNewConnection: "+ New connection",
+  notionConnectionName: "Connection name",
+  notionConnectionAuth: "Authentication method \u2192 API token",
+  notionConnectionCreate: "Create connection",
+  notionConfiguration: "Integration settings",
+  notionConfigurationConnection: "Connection \u2014 NaitFlow",
+  notionContentCapabilities: "Capabilities \u2014",
+  notionReadContent: "Read content",
+  notionUserCapabilities: "User capabilities \u2014",
+  notionNoUserInformation: "No user information",
+  notionPrepareSourceHint: "In Notion, put all the pages you need under one page,",
+  notionPrepareSourceExample: "for example",
+  notionConnectStep: "Connect NaitFlow to the parent page",
+  notionConnectHint: "Open that page and click \u22EF in the top-right corner.",
+  notionConnectMenu: "More \u2192 Connections \u2192 Add connection \u2192 NaitFlow (click \u2018Add to page\u2019)",
+  notionCheckStep: "Import pages",
+  notionCheckHint: "Enter the integration token and the source page link, then select Import.",
+  notionTokenHelp: "The token is cleared when you close this window.",
   notionCreateIntegration: "Create integration \u2197",
   notionToken: "Integration token",
   notionTokenHint: "Paste token",
   notionSourcePage: "Source page link or ID",
-  notionPreview: "Check pages",
   notionReading: "Reading Notion\u2026",
   notionReadingPage: "Pages found: {count} \xB7 {title}",
-  notionPreviewReady: "Check complete. Ready to transfer {pages} page(s) and {attachments} attachment(s).",
-  notionIssues: "Transfer notes \xB7 {count}",
-  notionMissingAttachments: "Attachments unavailable: {count}.",
+  notionImported: "Imported",
+  notionImportFailed: "Import failed",
+  notionImportedPages: "Pages:",
+  notionImportedAttachments: "Attachments:",
+  notionMissingAttachments: "Attachments unavailable: {count}",
   notionFailedAttachmentDetails: "Files that could not be downloaded \xB7 {count}",
   notionRetryAttachments: "Retry downloads",
-  notionRetryAttachmentsHint: "Retry in the same folder to fill in missing files and keep imported notes and local edits.",
-  notionScope: "Basic import: pages and their subpages. Databases, comments, and page history are not transferred. Some formatting is simplified. Limits: 1,000 pages, 50,000 blocks, 20 MB of converted text and 100 MB per attachment. No changes are made in Notion.",
+  notionRetryAttachmentsHint: "Only missing files are downloaded on retry.",
+  notionScope: "Pages and subpages.",
+  notionScopeExcluded: "Databases, comments, and page history are skipped.",
   notionLinkedPage: "Page in Notion",
   notionUnsupported: "Unsupported element: {type} (link to original retained)",
-  notionIssueToggle: "Toggle saved expanded",
-  notionIssueColumns: "Columns saved in sequence",
-  notionIssueSynced: "Synced block saved as independent content",
-  notionIssueStyle: "Color or underline omitted",
-  notionIssueTable: "Row header styling omitted",
-  notionIssueLink: "Preview or embed saved as a link",
-  notionIssueIcon: "This icon type could not be transferred",
-  notionIssueCover: "This cover type cannot be transferred",
-  notionIssueDatabase: "Database retained as a link; its contents were not imported",
-  notionIssueContents: "Table of contents retained as a link to Notion",
-  notionResultFolder: "Folder: {folder}.",
   notionRetry: "Partial results may remain. Retry with the same source and destination to continue; existing imported notes are skipped.",
   notionCancelling: "Stopping after the current request\u2026",
   notionCancelled: "Import cancelled. Completed files remain in the vault.",
+  notionCancelledBeforeWrite: "Import cancelled before any files were written.",
   notionPageInvalid: "Paste a Notion page link or its 32-character ID.",
   notionAuthError: "Token is missing, invalid, or expired.",
-  notionAccessError: "The page is unavailable to this integration. Check its Read content capability and the page's Connections. API access may also be restricted.",
+  notionAccessError: "The page is unavailable.\nCheck the link and API settings.",
   notionNetworkError: "Could not reach Notion or download a file. Check your connection and retry.",
   notionRateError: "Notion is limiting requests. Please retry later.",
   notionLimitError: "The source exceeds the basic import limits. Choose a smaller branch of pages.",
@@ -195,15 +209,15 @@ var EN = {
   chooseIconCommand: "Choose icon for current page",
   chooseCoverCommand: "Choose cover for current page",
   pluginConflict: "NaitFlow: for a clean interface, disable older icon and banner plugins after testing.",
-  settingsIntro: "Only the essentials. Icons, covers, and nesting are stored in the Markdown files themselves.",
   mediaFolder: "Media folder",
   mediaFolderDesc: "Local icons and covers. Path inside the vault.",
-  unsplashKeyDesc: "Optional. Used only to search Unsplash covers. The key is stored locally in this vault's settings.",
+  unsplashKeyDesc: "For finding covers on",
   unsplashKeyPlaceholder: "Paste Access Key",
-  openTreeOnStartup: "Open the NaitFlow tree on startup",
+  openTreeOnStartup: "Open \u201CNaitFlow Pages\u201D on startup",
+  openTreeOnStartupDesc: "If the tab is closed, it opens in the left sidebar.",
   importData: "Import data",
-  importFormats: "Notion (HTML), Notion (MD), Buildin AI (MD)",
-  importFormatsDesc: "Import pages, nested structure, links, and attachments from a ZIP archive.",
+  importFormats: "Notion (HTML), Notion (MD), Buildin (MD)",
+  importFormatsDesc: "Import pages, subpages, links, and files from a ZIP archive.",
   importZip: "Import ZIP",
   importChooseArchive: "Choose a ZIP archive to import",
   importReading: "NaitFlow: reading archive\u2026",
@@ -253,6 +267,7 @@ var EN = {
   movePageRollbackFailed: "NaitFlow: the page folder could not be moved and the note could not be put back. Check both locations.",
   movePageMetadataFailed: "NaitFlow: the page moved, but some page references or media paths could not be updated.",
   subpageLinkFailed: "NaitFlow: could not add the subpage link to the parent note.",
+  subpageUnlinkFailed: "NaitFlow: could not remove the subpage link from its previous parent.",
   pageOrderSaveFailed: "NaitFlow: could not save the page order.",
   copyPath: "Copy path",
   showInExplorer: "Show in File Explorer",
@@ -354,24 +369,29 @@ var EN = {
 };
 var RU = {
   buildinImport: "\u0418\u0437 Buildin (API)",
-  buildinImportDesc: "\u0418\u043C\u043F\u043E\u0440\u0442 Markdown-\u0430\u0440\u0445\u0438\u0432\u0430 \u0441 \u0432\u043E\u0441\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u0435\u043C \u043E\u0431\u043B\u043E\u0436\u0435\u043A \u0438 \u0438\u043A\u043E\u043D\u043E\u043A \u0447\u0435\u0440\u0435\u0437 API.",
+  buildinImportDesc: "\u0418\u043C\u043F\u043E\u0440\u0442 Markdown-\u0430\u0440\u0445\u0438\u0432\u0430 + \u0437\u0430\u0433\u0440\u0443\u0437\u043A\u0430 \u043E\u0431\u043B\u043E\u0436\u0435\u043A \u0438 \u0438\u043A\u043E\u043D\u043E\u043A \u0447\u0435\u0440\u0435\u0437 API.",
   buildinZipStage: "1. \u0418\u043C\u043F\u043E\u0440\u0442 ZIP-\u0430\u0440\u0445\u0438\u0432\u0430",
   buildinZipStageDesc: "\u0422\u0435\u043A\u0441\u0442, \u0444\u043E\u0442\u043E, \u0444\u0430\u0439\u043B\u044B",
   buildinZipNoArchive: "\u0410\u0440\u0445\u0438\u0432 \u043D\u0435 \u0432\u044B\u0431\u0440\u0430\u043D",
   buildinZipInvalid: "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 ZIP-\u0430\u0440\u0445\u0438\u0432 Buildin \u0441 .md-\u0444\u0430\u0439\u043B\u0430\u043C\u0438 (Markdown).",
   buildinZipProgress: "\u0418\u043C\u043F\u043E\u0440\u0442 ZIP: {current}/{total} \u0437\u0430\u043C\u0435\u0442\u043E\u043A \u0438 \u0432\u043B\u043E\u0436\u0435\u043D\u0438\u0439",
   buildinZipComplete: "ZIP \u0438\u043C\u043F\u043E\u0440\u0442\u0438\u0440\u043E\u0432\u0430\u043D. \u0417\u0430\u043C\u0435\u0442\u043E\u043A: {pages}. \u0412\u043B\u043E\u0436\u0435\u043D\u0438\u0439: {attachments}.",
+  buildinZipImported: "ZIP \u0438\u043C\u043F\u043E\u0440\u0442\u0438\u0440\u043E\u0432\u0430\u043D",
+  buildinZipNotes: "\u0417\u0430\u043C\u0435\u0442\u043E\u043A:",
+  buildinZipAttachments: "\u0412\u043B\u043E\u0436\u0435\u043D\u0438\u0439:",
   buildinAwaitZip: "\u042D\u0442\u0430\u043F \u0441\u0442\u0430\u043D\u0435\u0442 \u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D \u043F\u043E\u0441\u043B\u0435 \u0438\u043C\u043F\u043E\u0440\u0442\u0430 ZIP.",
   buildinAwaitIntegration: "\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u0435 \u0438\u043D\u0442\u0435\u0433\u0440\u0430\u0446\u0438\u044E \u0434\u043B\u044F \u0434\u043E\u0437\u0430\u0433\u0440\u0443\u0437\u043A\u0438 \u043E\u0431\u043B\u043E\u0436\u0435\u043A \u0438 \u0438\u043A\u043E\u043D\u043E\u043A.",
   buildinArtworkStage: "2. \u0417\u0430\u0433\u0440\u0443\u0437\u043A\u0430 \u043E\u0431\u043B\u043E\u0436\u0435\u043A \u0438 \u0438\u043A\u043E\u043D\u043E\u043A \u0447\u0435\u0440\u0435\u0437 API",
-  buildinArtworkSourceHelp: "\u0423\u043A\u0430\u0436\u0438\u0442\u0435 \u0441\u0441\u044B\u043B\u043A\u0443 \u043D\u0430 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0443 \u0438\u0437 \u0430\u0440\u0445\u0438\u0432\u0430, \u0447\u0442\u043E\u0431\u044B \u043F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C \u0434\u043E\u0441\u0442\u0443\u043F \u0438\u043D\u0442\u0435\u0433\u0440\u0430\u0446\u0438\u0438.",
+  buildinArtworkSourceHelp: "\u0423\u043A\u0430\u0436\u0438\u0442\u0435 \u0441\u0441\u044B\u043B\u043A\u0443 \u043D\u0430 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0443 \u0438\u0437 \u0430\u0440\u0445\u0438\u0432\u0430, \u0447\u0442\u043E\u0431\u044B \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C \u043E\u0431\u043B\u043E\u0436\u043A\u0438 \u0438 \u0438\u043A\u043E\u043D\u043A\u0438.",
   buildinPageNotInArchive: "\u042D\u0442\u043E\u0439 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u044B \u043D\u0435\u0442 \u0432 \u0438\u043C\u043F\u043E\u0440\u0442\u0438\u0440\u043E\u0432\u0430\u043D\u043D\u043E\u043C \u0430\u0440\u0445\u0438\u0432\u0435. \u0423\u043A\u0430\u0436\u0438\u0442\u0435 \u0441\u0441\u044B\u043B\u043A\u0443 \u043D\u0430 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0443 \u0438\u0437 \u044D\u0442\u043E\u0433\u043E ZIP.",
-  buildinArtworkStart: "\u0414\u043E\u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C \u043E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435",
+  buildinArtworkStart: "\u0417\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C \u043E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435",
+  buildinArtworkFailed: "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C \u043E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435",
   buildinArtworkApplying: "\u0414\u043E\u0437\u0430\u0433\u0440\u0443\u0436\u0430\u0435\u043C \u043E\u0431\u043B\u043E\u0436\u043A\u0438 \u0438 \u0438\u043A\u043E\u043D\u043A\u0438\u2026",
   buildinAppearanceProgress: "\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435 {current}/{total}: {title}",
   buildinArtworkResult: "\u0414\u043E\u0437\u0430\u0433\u0440\u0443\u0437\u043A\u0430 \u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043D\u0430. \u0418\u043A\u043E\u043D\u043E\u043A: {icons}. \u041E\u0431\u043B\u043E\u0436\u0435\u043A: {covers}. \u041E\u0448\u0438\u0431\u043E\u043A: {count}.",
   buildinArtworkComplete: "\u0414\u043E\u0437\u0430\u0433\u0440\u0443\u0437\u043A\u0430 \u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043D\u0430",
-  buildinArtworkCounts: "\u0418\u043A\u043E\u043D\u043E\u043A: {icons}. \u041E\u0431\u043B\u043E\u0436\u0435\u043A: {covers}.",
+  buildinArtworkIcons: "\u0418\u043A\u043E\u043D\u043E\u043A:",
+  buildinArtworkCovers: "\u041E\u0431\u043B\u043E\u0436\u0435\u043A:",
   buildinArtworkErrorCount: "\u041E\u0448\u0438\u0431\u043E\u043A: {count}",
   buildinArtworkErrors: "\u041F\u043E\u0441\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u043E\u0448\u0438\u0431\u043A\u0438",
   buildinArtworkPageError: "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0432\u043E\u0441\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u043E\u0431\u043B\u043E\u0436\u043A\u0443 \u0438 \u0438\u043A\u043E\u043D\u043A\u0443. {reason}",
@@ -392,13 +412,12 @@ var RU = {
   buildinClientId: "ID \u043A\u043B\u0438\u0435\u043D\u0442\u0430",
   buildinClientSecret: "\u0421\u0435\u043A\u0440\u0435\u0442 \u043A\u043B\u0438\u0435\u043D\u0442\u0430",
   buildinAuthorize: "\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0438\u043D\u0442\u0435\u0433\u0440\u0430\u0446\u0438\u044E",
-  buildinCheckPage: "\u041F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0443",
   buildinCredentialsRequired: "\u0412\u0432\u0435\u0434\u0438\u0442\u0435 ID \u0438 \u0441\u0435\u043A\u0440\u0435\u0442 \u043A\u043B\u0438\u0435\u043D\u0442\u0430 \u0438\u0437 \u043D\u0430\u0441\u0442\u0440\u043E\u0435\u043A \u0438\u043D\u0442\u0435\u0433\u0440\u0430\u0446\u0438\u0438 Buildin.",
   buildinAuthorizing: "\u041E\u0436\u0438\u0434\u0430\u0435\u043C \u0430\u0432\u0442\u043E\u0440\u0438\u0437\u0430\u0446\u0438\u044E \u0432 \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0435\u2026",
-  buildinAuthorized: "\u0418\u043D\u0442\u0435\u0433\u0440\u0430\u0446\u0438\u044F \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0430. \u0423\u043A\u0430\u0436\u0438\u0442\u0435 \u0441\u0441\u044B\u043B\u043A\u0443 Buildin \u0438 \u043D\u0430\u0436\u043C\u0438\u0442\u0435 \xAB\u041F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0443\xBB.",
+  buildinAuthorized: "\u0418\u043D\u0442\u0435\u0433\u0440\u0430\u0446\u0438\u044F \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0430.",
   buildinChecking: "\u0427\u0442\u0435\u043D\u0438\u0435 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u044B Buildin\u2026",
   buildinInvalidPage: "\u0423\u043A\u0430\u0436\u0438\u0442\u0435 \u0441\u0441\u044B\u043B\u043A\u0443 \u043D\u0430 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0443 Buildin \u0438\u043B\u0438 \u0435\u0451 ID.",
-  buildinPageChecked: "\u2713 \u0421\u0442\u0440\u0430\u043D\u0438\u0446\u0430 \u043F\u0440\u043E\u0432\u0435\u0440\u0435\u043D\u0430",
+  buildinPageCheckFailed: "\u041E\u0448\u0438\u0431\u043A\u0430 \u043F\u0440\u043E\u0432\u0435\u0440\u043A\u0438 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u044B",
   buildinIconNotImported: "\u0418\u043A\u043E\u043D\u043A\u0443 \u043D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0441\u043A\u0430\u0447\u0430\u0442\u044C",
   buildinCoverNotImported: "\u041E\u0431\u043B\u043E\u0436\u043A\u0443 \u043D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0441\u043A\u0430\u0447\u0430\u0442\u044C",
   buildinImportLog: "\u0416\u0443\u0440\u043D\u0430\u043B \u0438\u043C\u043F\u043E\u0440\u0442\u0430",
@@ -420,46 +439,56 @@ var RU = {
   buildinOAuthReturn: "\u041A\u043E\u0434 \u0430\u0432\u0442\u043E\u0440\u0438\u0437\u0430\u0446\u0438\u0438 \u043F\u043E\u043B\u0443\u0447\u0435\u043D. \u041C\u043E\u0436\u043D\u043E \u0432\u0435\u0440\u043D\u0443\u0442\u044C\u0441\u044F \u0432 Obsidian.",
   buildinPortError: "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043E\u0442\u043A\u0440\u044B\u0442\u044C \u043F\u043E\u0440\u0442 8765. \u0417\u0430\u043A\u0440\u043E\u0439\u0442\u0435 \u0434\u0440\u0443\u0433\u043E\u0435 \u043E\u043A\u043D\u043E \u0430\u0432\u0442\u043E\u0440\u0438\u0437\u0430\u0446\u0438\u0438 Buildin \u0438 \u043F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0441\u043D\u043E\u0432\u0430.",
   buildinBrowserError: "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043E\u0442\u043A\u0440\u044B\u0442\u044C \u0431\u0440\u0430\u0443\u0437\u0435\u0440 \u0434\u043B\u044F \u0430\u0432\u0442\u043E\u0440\u0438\u0437\u0430\u0446\u0438\u0438 Buildin.",
-  buildinSourcePage: "\u0421\u0441\u044B\u043B\u043A\u0430 \u043D\u0430 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0443 Buildin",
+  buildinSourcePage: "\u0423\u043A\u0430\u0436\u0438\u0442\u0435 \u0441\u0441\u044B\u043B\u043A\u0443 \u043D\u0430 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0443 Buildin",
   otherSettings: "\u041E\u0441\u0442\u0430\u043B\u044C\u043D\u044B\u0435 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438",
   notionImport: "\u0418\u0437 Notion (API)",
-  notionLimitations: "\u041F\u043E\u0434\u0440\u043E\u0431\u043D\u043E\u0441\u0442\u0438 \u0438\u043C\u043F\u043E\u0440\u0442\u0430",
-  notionImportDesc: "\u041F\u0435\u0440\u0435\u043D\u043E\u0441 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u044B \u0438 \u043F\u043E\u0434\u0441\u0442\u0440\u0430\u043D\u0438\u0446 \u043D\u0430\u043F\u0440\u044F\u043C\u0443\u044E: \u0441 \u0438\u043A\u043E\u043D\u043A\u0430\u043C\u0438, \u043E\u0431\u043B\u043E\u0436\u043A\u0430\u043C\u0438 \u0438 \u0432\u043B\u043E\u0436\u0435\u043D\u0438\u044F\u043C\u0438.",
+  notionLimitations: "\u0427\u0442\u043E \u0438\u043C\u043F\u043E\u0440\u0442\u0438\u0440\u0443\u0435\u0442\u0441\u044F",
+  notionImportDesc: "\u041F\u0435\u0440\u0435\u043D\u043E\u0441 \u0441\u0442\u0440\u0430\u043D\u0438\u0446 \u0438 \u043F\u043E\u0434\u0441\u0442\u0440\u0430\u043D\u0438\u0446 \u0441 \u0438\u043A\u043E\u043D\u043A\u0430\u043C\u0438, \u043E\u0431\u043B\u043E\u0436\u043A\u0430\u043C\u0438 \u0438 \u0444\u0430\u0439\u043B\u0430\u043C\u0438.",
   notionConnect: "\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u044C",
-  notionSetup: "\u0421\u043E\u0437\u0434\u0430\u0439\u0442\u0435 \u0432\u043D\u0443\u0442\u0440\u0435\u043D\u043D\u044E\u044E \u0438\u043D\u0442\u0435\u0433\u0440\u0430\u0446\u0438\u044E \u0441 \u043F\u0440\u0430\u0432\u043E\u043C Read content \u0438 \u0434\u043E\u0431\u0430\u0432\u044C\u0442\u0435 \u0435\u0451 \u043A \u0438\u0441\u0445\u043E\u0434\u043D\u043E\u0439 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0435 \u0447\u0435\u0440\u0435\u0437 Connections. \u0422\u043E\u043A\u0435\u043D \u043E\u0441\u0442\u0430\u0451\u0442\u0441\u044F \u0442\u043E\u043B\u044C\u043A\u043E \u0432 \u043F\u0430\u043C\u044F\u0442\u0438 \u0438 \u043E\u0447\u0438\u0449\u0430\u0435\u0442\u0441\u044F \u043F\u0440\u0438 \u0437\u0430\u043A\u0440\u044B\u0442\u0438\u0438 \u044D\u0442\u043E\u0433\u043E \u043E\u043A\u043D\u0430.",
+  notionCopyName: "\u041A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0438\u043C\u044F",
+  notionNewConnection: "+ New connection",
+  notionConnectionName: "Connection name",
+  notionConnectionAuth: "Authentication method \u2192 API token",
+  notionConnectionCreate: "Create connection",
+  notionConfiguration: "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0438\u043D\u0442\u0435\u0433\u0440\u0430\u0446\u0438\u0438",
+  notionConfigurationConnection: "Connection \u2014 NaitFlow",
+  notionContentCapabilities: "Capabilities \u2014",
+  notionReadContent: "Read content",
+  notionUserCapabilities: "User capabilities \u2014",
+  notionNoUserInformation: "No user information",
+  notionPrepareSourceHint: "\u0412 Notion \u043F\u043E\u043B\u043E\u0436\u0438\u0442\u0435 \u0432\u0441\u0435 \u043D\u0443\u0436\u043D\u044B\u0435 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u044B \u0432 \u043E\u0434\u043D\u0443,",
+  notionPrepareSourceExample: "\u043D\u0430\u043F\u0440\u0438\u043C\u0435\u0440 \u0432",
+  notionConnectStep: "\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u0435 NaitFlow \u043A \u044D\u0442\u043E\u0439 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0435",
+  notionConnectHint: "\u041E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 \u044D\u0442\u0443 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0443 \u0438 \u043D\u0430\u0436\u043C\u0438\u0442\u0435 \u22EF (\u0442\u0440\u0438 \u0442\u043E\u0447\u043A\u0438) \u0432 \u043F\u0440\u0430\u0432\u043E\u043C \u0432\u0435\u0440\u0445\u043D\u0435\u043C \u0443\u0433\u043B\u0443.",
+  notionConnectMenu: "More \u2192 Connections \u2192 Add connection \u2192 NaitFlow (\u043D\u0430\u0436\u043C\u0438\u0442\u0435 \u2018Add to page\u2019)",
+  notionCheckStep: "\u0418\u043C\u043F\u043E\u0440\u0442 \u0441\u0442\u0440\u0430\u043D\u0438\u0446",
+  notionCheckHint: "\u0412\u0441\u0442\u0430\u0432\u044C\u0442\u0435 \u0442\u043E\u043A\u0435\u043D \u0438\u043D\u0442\u0435\u0433\u0440\u0430\u0446\u0438\u0438 \u0438 \u0441\u0441\u044B\u043B\u043A\u0443 \u043D\u0430 \u0438\u0441\u0445\u043E\u0434\u043D\u0443\u044E \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0443, \u0437\u0430\u0442\u0435\u043C \u043D\u0430\u0436\u043C\u0438\u0442\u0435 \xAB\u0418\u043C\u043F\u043E\u0440\u0442\u0438\u0440\u043E\u0432\u0430\u0442\u044C\xBB.",
+  notionTokenHelp: "\u041F\u0440\u0438 \u0437\u0430\u043A\u0440\u044B\u0442\u0438\u0438 \u043E\u043A\u043D\u0430 \u0442\u043E\u043A\u0435\u043D \u043E\u0447\u0438\u0449\u0430\u0435\u0442\u0441\u044F.",
   notionCreateIntegration: "\u0421\u043E\u0437\u0434\u0430\u0442\u044C \u0438\u043D\u0442\u0435\u0433\u0440\u0430\u0446\u0438\u044E \u2197",
   notionToken: "\u0422\u043E\u043A\u0435\u043D \u0438\u043D\u0442\u0435\u0433\u0440\u0430\u0446\u0438\u0438",
   notionTokenHint: "\u0412\u0441\u0442\u0430\u0432\u044C\u0442\u0435 \u0442\u043E\u043A\u0435\u043D",
   notionSourcePage: "\u0421\u0441\u044B\u043B\u043A\u0430 \u0438\u043B\u0438 ID \u0438\u0441\u0445\u043E\u0434\u043D\u043E\u0439 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u044B",
-  notionPreview: "\u041F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u044B",
   notionReading: "\u0427\u0442\u0435\u043D\u0438\u0435 Notion\u2026",
   notionReadingPage: "\u041D\u0430\u0439\u0434\u0435\u043D\u043E \u0441\u0442\u0440\u0430\u043D\u0438\u0446: {count} \xB7 {title}",
-  notionPreviewReady: "\u041F\u0440\u043E\u0432\u0435\u0440\u043A\u0430 \u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043D\u0430. \u0413\u043E\u0442\u043E\u0432\u043E \u043A \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u0443 \u2014 \u0441\u0442\u0440\u0430\u043D\u0438\u0446: {pages}, \u0432\u043B\u043E\u0436\u0435\u043D\u0438\u0439: {attachments}.",
-  notionIssues: "\u041E\u0441\u043E\u0431\u0435\u043D\u043D\u043E\u0441\u0442\u0438 \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u0430 \xB7 {count}",
-  notionMissingAttachments: "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0441\u043A\u0430\u0447\u0430\u0442\u044C \u0432\u043B\u043E\u0436\u0435\u043D\u0438\u0439: {count}.",
+  notionImported: "\u0418\u043C\u043F\u043E\u0440\u0442\u0438\u0440\u043E\u0432\u0430\u043D\u043E",
+  notionImportFailed: "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0438\u043C\u043F\u043E\u0440\u0442\u0438\u0440\u043E\u0432\u0430\u0442\u044C",
+  notionImportedPages: "\u0421\u0442\u0440\u0430\u043D\u0438\u0446:",
+  notionImportedAttachments: "\u0412\u043B\u043E\u0436\u0435\u043D\u0438\u0439:",
+  notionMissingAttachments: "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0441\u043A\u0430\u0447\u0430\u0442\u044C \u0432\u043B\u043E\u0436\u0435\u043D\u0438\u0439: {count}",
   notionFailedAttachmentDetails: "\u041A\u0430\u043A\u0438\u0435 \u0444\u0430\u0439\u043B\u044B \u043D\u0435 \u0441\u043A\u0430\u0447\u0430\u043B\u0438\u0441\u044C \xB7 {count}",
   notionRetryAttachments: "\u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u044C \u0441\u043A\u0430\u0447\u0438\u0432\u0430\u043D\u0438\u0435",
-  notionRetryAttachmentsHint: "\u041F\u043E\u0432\u0442\u043E\u0440\u0438 \u0441\u043A\u0430\u0447\u0438\u0432\u0430\u043D\u0438\u0435 \u0432 \u0442\u0443 \u0436\u0435 \u043F\u0430\u043F\u043A\u0443: \u043D\u0435\u0434\u043E\u0441\u0442\u0430\u044E\u0449\u0438\u0435 \u0444\u0430\u0439\u043B\u044B \u0437\u0430\u0433\u0440\u0443\u0437\u044F\u0442\u0441\u044F, \u0430 \u0433\u043E\u0442\u043E\u0432\u044B\u0435 \u0437\u0430\u043C\u0435\u0442\u043A\u0438 \u0438 \u043F\u0440\u0430\u0432\u043A\u0438 \u0441\u043E\u0445\u0440\u0430\u043D\u044F\u0442\u0441\u044F.",
-  notionScope: "\u0411\u0430\u0437\u043E\u0432\u044B\u0439 \u0438\u043C\u043F\u043E\u0440\u0442: \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u044B \u0438 \u0438\u0445 \u043F\u043E\u0434\u0441\u0442\u0440\u0430\u043D\u0438\u0446\u044B. \u0411\u0430\u0437\u044B \u0434\u0430\u043D\u043D\u044B\u0445, \u043A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u0438 \u0438 \u0438\u0441\u0442\u043E\u0440\u0438\u044F \u043D\u0435 \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u044F\u0442\u0441\u044F. \u0427\u0430\u0441\u0442\u044C \u043E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u044F \u0443\u043F\u0440\u043E\u0449\u0430\u0435\u0442\u0441\u044F. \u041E\u0433\u0440\u0430\u043D\u0438\u0447\u0435\u043D\u0438\u044F: 1000 \u0441\u0442\u0440\u0430\u043D\u0438\u0446, 50 000 \u0431\u043B\u043E\u043A\u043E\u0432, 20 \u041C\u0411 \u043F\u0440\u0435\u043E\u0431\u0440\u0430\u0437\u043E\u0432\u0430\u043D\u043D\u043E\u0433\u043E \u0442\u0435\u043A\u0441\u0442\u0430 \u0438 100 \u041C\u0411 \u043D\u0430 \u0432\u043B\u043E\u0436\u0435\u043D\u0438\u0435. \u0414\u0430\u043D\u043D\u044B\u0435 \u0432 Notion \u043D\u0435 \u043C\u0435\u043D\u044F\u044E\u0442\u0441\u044F.",
+  notionRetryAttachmentsHint: "\u041F\u043E\u0432\u0442\u043E\u0440\u043D\u043E \u0441\u043A\u0430\u0447\u0438\u0432\u0430\u044E\u0442\u0441\u044F \u0442\u043E\u043B\u044C\u043A\u043E \u043D\u0435\u0434\u043E\u0441\u0442\u0430\u044E\u0449\u0438\u0435 \u0444\u0430\u0439\u043B\u044B.",
+  notionScope: "\u0421\u0442\u0440\u0430\u043D\u0438\u0446\u044B \u0438 \u043F\u043E\u0434\u0441\u0442\u0440\u0430\u043D\u0438\u0446\u044B.",
+  notionScopeExcluded: "\u0411\u0430\u0437\u044B \u0434\u0430\u043D\u043D\u044B\u0445, \u043A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u0438 \u0438 \u0438\u0441\u0442\u043E\u0440\u0438\u044F \u2014 \u043F\u0440\u043E\u043F\u0443\u0441\u043A\u0430\u044E\u0442\u0441\u044F.",
   notionLinkedPage: "\u0421\u0442\u0440\u0430\u043D\u0438\u0446\u0430 \u0432 Notion",
   notionUnsupported: "\u041D\u0435\u043F\u043E\u0434\u0434\u0435\u0440\u0436\u0430\u043D\u043D\u044B\u0439 \u044D\u043B\u0435\u043C\u0435\u043D\u0442: {type} (\u0441\u0441\u044B\u043B\u043A\u0430 \u043D\u0430 \u043E\u0440\u0438\u0433\u0438\u043D\u0430\u043B \u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u0430)",
-  notionIssueToggle: "\u0420\u0430\u0441\u043A\u0440\u044B\u0432\u0430\u044E\u0449\u0438\u0439\u0441\u044F \u0431\u043B\u043E\u043A \u0441\u043E\u0445\u0440\u0430\u043D\u0451\u043D \u0440\u0430\u0441\u043A\u0440\u044B\u0442\u044B\u043C",
-  notionIssueColumns: "\u041A\u043E\u043B\u043E\u043D\u043A\u0438 \u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u044B \u043F\u043E\u0441\u043B\u0435\u0434\u043E\u0432\u0430\u0442\u0435\u043B\u044C\u043D\u043E",
-  notionIssueSynced: "\u0421\u0438\u043D\u0445\u0440\u043E\u043D\u0438\u0437\u0438\u0440\u043E\u0432\u0430\u043D\u043D\u044B\u0439 \u0431\u043B\u043E\u043A \u0441\u043E\u0445\u0440\u0430\u043D\u0451\u043D \u043A\u0430\u043A \u043D\u0435\u0437\u0430\u0432\u0438\u0441\u0438\u043C\u044B\u0439 \u0442\u0435\u043A\u0441\u0442",
-  notionIssueStyle: "\u0426\u0432\u0435\u0442 \u0438\u043B\u0438 \u043F\u043E\u0434\u0447\u0451\u0440\u043A\u0438\u0432\u0430\u043D\u0438\u0435 \u043D\u0435 \u043F\u0435\u0440\u0435\u043D\u0435\u0441\u0435\u043D\u044B",
-  notionIssueTable: "\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435 \u0437\u0430\u0433\u043E\u043B\u043E\u0432\u043A\u043E\u0432 \u0441\u0442\u0440\u043E\u043A \u043D\u0435 \u043F\u0435\u0440\u0435\u043D\u0435\u0441\u0435\u043D\u043E",
-  notionIssueLink: "\u0412\u0441\u0442\u0430\u0432\u043A\u0430 \u0438\u043B\u0438 \u043F\u0440\u0435\u0432\u044C\u044E \u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u044B \u043E\u0431\u044B\u0447\u043D\u043E\u0439 \u0441\u0441\u044B\u043B\u043A\u043E\u0439",
-  notionIssueIcon: "\u042D\u0442\u043E\u0442 \u0442\u0438\u043F \u0438\u043A\u043E\u043D\u043A\u0438 \u043F\u0435\u0440\u0435\u043D\u0435\u0441\u0442\u0438 \u043D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C",
-  notionIssueCover: "\u042D\u0442\u043E\u0442 \u0442\u0438\u043F \u043E\u0431\u043B\u043E\u0436\u043A\u0438 \u043D\u0435 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u0442\u0441\u044F",
-  notionIssueDatabase: "\u0411\u0430\u0437\u0430 \u0434\u0430\u043D\u043D\u044B\u0445 \u043E\u0441\u0442\u0430\u0432\u043B\u0435\u043D\u0430 \u0441\u0441\u044B\u043B\u043A\u043E\u0439; \u0435\u0451 \u0441\u043E\u0434\u0435\u0440\u0436\u0438\u043C\u043E\u0435 \u043D\u0435 \u0438\u043C\u043F\u043E\u0440\u0442\u0438\u0440\u043E\u0432\u0430\u043D\u043E",
-  notionIssueContents: "\u041E\u0433\u043B\u0430\u0432\u043B\u0435\u043D\u0438\u0435 \u043E\u0441\u0442\u0430\u0432\u043B\u0435\u043D\u043E \u0441\u0441\u044B\u043B\u043A\u043E\u0439 \u043D\u0430 Notion",
-  notionResultFolder: "\u041F\u0430\u043F\u043A\u0430: {folder}.",
   notionRetry: "\u0427\u0430\u0441\u0442\u044C \u0444\u0430\u0439\u043B\u043E\u0432 \u043C\u043E\u0433\u043B\u0430 \u0441\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C\u0441\u044F. \u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u0435 \u0441 \u0442\u0435\u043C \u0436\u0435 \u0438\u0441\u0442\u043E\u0447\u043D\u0438\u043A\u043E\u043C \u0438 \u043F\u0430\u043F\u043A\u043E\u0439 \u0434\u043B\u044F \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u044F; \u0433\u043E\u0442\u043E\u0432\u044B\u0435 \u0437\u0430\u043C\u0435\u0442\u043A\u0438 \u0431\u0443\u0434\u0443\u0442 \u043F\u0440\u043E\u043F\u0443\u0449\u0435\u043D\u044B.",
   notionCancelling: "\u041E\u0441\u0442\u0430\u043D\u043E\u0432\u043A\u0430 \u043F\u043E\u0441\u043B\u0435 \u0442\u0435\u043A\u0443\u0449\u0435\u0433\u043E \u0437\u0430\u043F\u0440\u043E\u0441\u0430\u2026",
   notionCancelled: "\u0418\u043C\u043F\u043E\u0440\u0442 \u043E\u0442\u043C\u0435\u043D\u0451\u043D. \u0413\u043E\u0442\u043E\u0432\u044B\u0435 \u0444\u0430\u0439\u043B\u044B \u043E\u0441\u0442\u0430\u043B\u0438\u0441\u044C \u0432 \u0445\u0440\u0430\u043D\u0438\u043B\u0438\u0449\u0435.",
+  notionCancelledBeforeWrite: "\u0418\u043C\u043F\u043E\u0440\u0442 \u043E\u0442\u043C\u0435\u043D\u0451\u043D \u0434\u043E \u0437\u0430\u043F\u0438\u0441\u0438 \u0444\u0430\u0439\u043B\u043E\u0432.",
   notionPageInvalid: "\u0412\u0441\u0442\u0430\u0432\u044C\u0442\u0435 \u0441\u0441\u044B\u043B\u043A\u0443 \u043D\u0430 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0443 Notion \u0438\u043B\u0438 \u0435\u0451 ID \u0438\u0437 32 \u0441\u0438\u043C\u0432\u043E\u043B\u043E\u0432.",
   notionAuthError: "\u0422\u043E\u043A\u0435\u043D \u043D\u0435 \u0443\u043A\u0430\u0437\u0430\u043D, \u043D\u0435\u0432\u0435\u0440\u0435\u043D \u0438\u043B\u0438 \u0441\u0440\u043E\u043A \u0435\u0433\u043E \u0434\u0435\u0439\u0441\u0442\u0432\u0438\u044F \u0438\u0441\u0442\u0451\u043A.",
-  notionAccessError: "\u0421\u0442\u0440\u0430\u043D\u0438\u0446\u0430 \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u043D\u0430 \u0438\u043D\u0442\u0435\u0433\u0440\u0430\u0446\u0438\u0438. \u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u043F\u0440\u0430\u0432\u043E Read content \u0438 Connections \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u044B. \u0414\u043E\u0441\u0442\u0443\u043F \u043A API \u0442\u0430\u043A\u0436\u0435 \u043C\u043E\u0436\u0435\u0442 \u0431\u044B\u0442\u044C \u043E\u0433\u0440\u0430\u043D\u0438\u0447\u0435\u043D.",
+  notionAccessError: "\u0421\u0442\u0440\u0430\u043D\u0438\u0446\u0430 \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u043D\u0430.\n\u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0441\u0441\u044B\u043B\u043A\u0443 \u0438 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 API.",
   notionNetworkError: "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0441\u0432\u044F\u0437\u0430\u0442\u044C\u0441\u044F \u0441 Notion \u0438\u043B\u0438 \u0441\u043A\u0430\u0447\u0430\u0442\u044C \u0444\u0430\u0439\u043B. \u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0441\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u0435 \u0438 \u043F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u0435 \u043F\u043E\u043F\u044B\u0442\u043A\u0443.",
   notionRateError: "Notion \u043E\u0433\u0440\u0430\u043D\u0438\u0447\u0438\u0432\u0430\u0435\u0442 \u0437\u0430\u043F\u0440\u043E\u0441\u044B. \u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u0435 \u043F\u043E\u043F\u044B\u0442\u043A\u0443 \u043F\u043E\u0437\u0436\u0435.",
   notionLimitError: "\u041F\u0440\u0435\u0432\u044B\u0448\u0435\u043D\u044B \u043E\u0433\u0440\u0430\u043D\u0438\u0447\u0435\u043D\u0438\u044F \u0431\u0430\u0437\u043E\u0432\u043E\u0433\u043E \u0438\u043C\u043F\u043E\u0440\u0442\u0430. \u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u043C\u0435\u043D\u044C\u0448\u0443\u044E \u0432\u0435\u0442\u043A\u0443 \u0441\u0442\u0440\u0430\u043D\u0438\u0446.",
@@ -515,15 +544,15 @@ var RU = {
   chooseIconCommand: "\u0412\u044B\u0431\u0440\u0430\u0442\u044C \u0438\u043A\u043E\u043D\u043A\u0443 \u0442\u0435\u043A\u0443\u0449\u0435\u0439 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u044B",
   chooseCoverCommand: "\u0412\u044B\u0431\u0440\u0430\u0442\u044C \u043E\u0431\u043B\u043E\u0436\u043A\u0443 \u0442\u0435\u043A\u0443\u0449\u0435\u0439 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u044B",
   pluginConflict: "NaitFlow: \u0434\u043B\u044F \u0447\u0438\u0441\u0442\u043E\u0433\u043E \u0438\u043D\u0442\u0435\u0440\u0444\u0435\u0439\u0441\u0430 \u043F\u043E\u0441\u043B\u0435 \u043F\u0440\u043E\u0432\u0435\u0440\u043A\u0438 \u043E\u0442\u043A\u043B\u044E\u0447\u0438\u0442\u0435 \u0441\u0442\u0430\u0440\u044B\u0435 \u043F\u043B\u0430\u0433\u0438\u043D\u044B \u0438\u043A\u043E\u043D\u043E\u043A/\u0431\u0430\u043D\u043D\u0435\u0440\u043E\u0432.",
-  settingsIntro: "\u0422\u043E\u043B\u044C\u043A\u043E \u043D\u0435\u043E\u0431\u0445\u043E\u0434\u0438\u043C\u044B\u0435 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438. \u0418\u043A\u043E\u043D\u043A\u0438, \u043E\u0431\u043B\u043E\u0436\u043A\u0438 \u0438 \u0432\u043B\u043E\u0436\u0435\u043D\u043D\u043E\u0441\u0442\u044C \u0441\u043E\u0445\u0440\u0430\u043D\u044F\u044E\u0442\u0441\u044F \u0432 \u0441\u0432\u043E\u0439\u0441\u0442\u0432\u0430\u0445 \u0441\u0430\u043C\u0438\u0445 Markdown-\u0444\u0430\u0439\u043B\u043E\u0432.",
   mediaFolder: "\u041F\u0430\u043F\u043A\u0430 \u043C\u0435\u0434\u0438\u0430",
   mediaFolderDesc: "\u041B\u043E\u043A\u0430\u043B\u044C\u043D\u044B\u0435 \u0438\u043A\u043E\u043D\u043A\u0438 \u0438 \u043E\u0431\u043B\u043E\u0436\u043A\u0438. \u041F\u0443\u0442\u044C \u0432\u043D\u0443\u0442\u0440\u0438 Vault.",
-  unsplashKeyDesc: "\u041D\u0435\u043E\u0431\u044F\u0437\u0430\u0442\u0435\u043B\u044C\u043D\u043E. \u041D\u0443\u0436\u0435\u043D \u0442\u043E\u043B\u044C\u043A\u043E \u0434\u043B\u044F \u043F\u043E\u0438\u0441\u043A\u0430 \u043E\u0431\u043B\u043E\u0436\u0435\u043A Unsplash. \u041A\u043B\u044E\u0447 \u0445\u0440\u0430\u043D\u0438\u0442\u0441\u044F \u043B\u043E\u043A\u0430\u043B\u044C\u043D\u043E \u0432 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0430\u0445 Vault.",
+  unsplashKeyDesc: "\u0414\u043B\u044F \u043F\u043E\u0438\u0441\u043A\u0430 \u043E\u0431\u043B\u043E\u0436\u0435\u043A \u0432",
   unsplashKeyPlaceholder: "\u0412\u0441\u0442\u0430\u0432\u044C\u0442\u0435 Access Key",
-  openTreeOnStartup: "\u041E\u0442\u043A\u0440\u044B\u0432\u0430\u0442\u044C \u0434\u0435\u0440\u0435\u0432\u043E NaitFlow \u043F\u0440\u0438 \u0437\u0430\u043F\u0443\u0441\u043A\u0435",
+  openTreeOnStartup: "\u041E\u0442\u043A\u0440\u044B\u0432\u0430\u0442\u044C \xAB\u0421\u0442\u0440\u0430\u043D\u0438\u0446\u044B NaitFlow\xBB \u043F\u0440\u0438 \u0437\u0430\u043F\u0443\u0441\u043A\u0435",
+  openTreeOnStartupDesc: "\u0415\u0441\u043B\u0438 \u0432\u043A\u043B\u0430\u0434\u043A\u0430 \u0437\u0430\u043A\u0440\u044B\u0442\u0430, \u043E\u043D\u0430 \u043F\u043E\u044F\u0432\u0438\u0442\u0441\u044F \u0432 \u043B\u0435\u0432\u043E\u0439 \u0431\u043E\u043A\u043E\u0432\u043E\u0439 \u043F\u0430\u043D\u0435\u043B\u0438.",
   importData: "\u0418\u043C\u043F\u043E\u0440\u0442 \u0434\u0430\u043D\u043D\u044B\u0445",
-  importFormats: "Notion (HTML), Notion (MD), Buildin AI (MD)",
-  importFormatsDesc: "\u0418\u043C\u043F\u043E\u0440\u0442 \u0441\u0442\u0440\u0430\u043D\u0438\u0446, \u0432\u043B\u043E\u0436\u0435\u043D\u043D\u043E\u0439 \u0441\u0442\u0440\u0443\u043A\u0442\u0443\u0440\u044B, \u0441\u0441\u044B\u043B\u043E\u043A \u0438 \u0444\u0430\u0439\u043B\u043E\u0432 \u0438\u0437 ZIP-\u0430\u0440\u0445\u0438\u0432\u0430.",
+  importFormats: "Notion (HTML), Notion (MD), Buildin (MD)",
+  importFormatsDesc: "\u0418\u043C\u043F\u043E\u0440\u0442 \u0441\u0442\u0440\u0430\u043D\u0438\u0446, \u043F\u043E\u0434\u0441\u0442\u0440\u0430\u043D\u0438\u0446, \u0441\u0441\u044B\u043B\u043E\u043A \u0438 \u0444\u0430\u0439\u043B\u043E\u0432 \u0438\u0437 ZIP-\u0430\u0440\u0445\u0438\u0432\u0430.",
   importZip: "\u0418\u043C\u043F\u043E\u0440\u0442\u0438\u0440\u043E\u0432\u0430\u0442\u044C ZIP",
   importChooseArchive: "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 ZIP-\u0430\u0440\u0445\u0438\u0432 \u0434\u043B\u044F \u0438\u043C\u043F\u043E\u0440\u0442\u0430",
   importReading: "NaitFlow: \u0447\u0442\u0435\u043D\u0438\u0435 \u0430\u0440\u0445\u0438\u0432\u0430\u2026",
@@ -639,6 +668,7 @@ var RU = {
   movePageRollbackFailed: "NaitFlow: \u043D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043F\u0435\u0440\u0435\u043C\u0435\u0441\u0442\u0438\u0442\u044C \u043F\u0430\u043F\u043A\u0443 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u044B \u0438 \u0432\u0435\u0440\u043D\u0443\u0442\u044C \u0437\u0430\u043C\u0435\u0442\u043A\u0443 \u043E\u0431\u0440\u0430\u0442\u043D\u043E. \u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u043E\u0431\u0430 \u043C\u0435\u0441\u0442\u0430.",
   movePageMetadataFailed: "NaitFlow: \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0430 \u043F\u0435\u0440\u0435\u043C\u0435\u0449\u0435\u043D\u0430, \u043D\u043E \u043D\u0435\u043A\u043E\u0442\u043E\u0440\u044B\u0435 \u0441\u0441\u044B\u043B\u043A\u0438 \u043D\u0430 \u0440\u043E\u0434\u0438\u0442\u0435\u043B\u044C\u0441\u043A\u0438\u0435 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u044B, \u043E\u0431\u043B\u043E\u0436\u043A\u0438 \u0438\u043B\u0438 \u0438\u043A\u043E\u043D\u043A\u0438 \u043D\u0435 \u043E\u0431\u043D\u043E\u0432\u0438\u043B\u0438\u0441\u044C.",
   subpageLinkFailed: "NaitFlow: \u043D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0434\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u0441\u0441\u044B\u043B\u043A\u0443 \u043D\u0430 \u043F\u043E\u0434\u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0443 \u0432 \u0440\u043E\u0434\u0438\u0442\u0435\u043B\u044C\u0441\u043A\u0443\u044E \u0437\u0430\u043C\u0435\u0442\u043A\u0443.",
+  subpageUnlinkFailed: "NaitFlow: \u043D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0443\u0431\u0440\u0430\u0442\u044C \u0441\u0441\u044B\u043B\u043A\u0443 \u043D\u0430 \u043F\u043E\u0434\u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0443 \u0438\u0437 \u043F\u0440\u0435\u0436\u043D\u0435\u0439 \u0440\u043E\u0434\u0438\u0442\u0435\u043B\u044C\u0441\u043A\u043E\u0439 \u0437\u0430\u043C\u0435\u0442\u043A\u0438.",
   pageOrderSaveFailed: "NaitFlow: \u043D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0441\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u043F\u043E\u0440\u044F\u0434\u043E\u043A \u0441\u0442\u0440\u0430\u043D\u0438\u0446.",
   copyPath: "\u041A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u043F\u0443\u0442\u044C",
   showInExplorer: "\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u0432 \u041F\u0440\u043E\u0432\u043E\u0434\u043D\u0438\u043A\u0435",
@@ -10868,6 +10898,7 @@ var LoadedArchive = class _LoadedArchive {
   }
 };
 var BUILDIN_ID_FIELD = "naitflow-buildin-id";
+var NOTION_ROOT_LINKS_PENDING = "naitflow-notion-root-links-pending";
 var ImportDownloadError = class extends Error {
   constructor(reason, status) {
     super(`notion-media-${reason}`);
@@ -11063,6 +11094,7 @@ var NaitFlowImportPlan = class {
       onProgress({ current, total, label: basename(attachment.targetPath) });
     }
     this.checkActive();
+    await this.writeRootLinks(root, destination);
     const buildinNotes = this.recordBuildinIds ? this.pages.map((page) => ({
       id: page.sourceId,
       path: (0, import_obsidian5.normalizePath)(`${destination}/${page.targetPath}`)
@@ -11079,12 +11111,14 @@ var NaitFlowImportPlan = class {
     const rootId = this.pages[0]?.sourceId;
     const marker = this.app.vault.getAbstractFileByPath(`${destination}.md`);
     const folder = this.app.vault.getAbstractFileByPath(destination);
+    let rootForLinks;
     const signature = this.pages.map((page) => `${page.sourceId}:${page.targetPath}`).sort().join("\n");
     if (marker || folder) {
       if (!(marker instanceof import_obsidian5.TFile)) throw new Error("destination-exists");
       if (folder && !(folder instanceof import_obsidian5.TFolder)) throw new Error("destination-exists");
       const data = await this.readImportProperties(marker);
       if (data?.["naitflow-notion-root"] !== rootId || data?.["naitflow-notion-plan"] !== signature) throw new Error("destination-exists");
+      if (data?.[NOTION_ROOT_LINKS_PENDING] === true) rootForLinks = marker;
     }
     const existing = /* @__PURE__ */ new Set();
     for (const page of this.pages) {
@@ -11101,11 +11135,13 @@ var NaitFlowImportPlan = class {
         await this.app.fileManager.processFrontMatter(file, (fm) => {
           fm["naitflow-notion-root"] = rootId;
           fm["naitflow-notion-plan"] = signature;
+          fm[NOTION_ROOT_LINKS_PENDING] = true;
         });
       } catch (error) {
         await this.app.vault.delete(file);
         throw error;
       }
+      rootForLinks = file;
     }
     this.checkActive();
     await ensureFolder(this.app, destination);
@@ -11152,7 +11188,30 @@ var NaitFlowImportPlan = class {
       }
       onProgress({ current: ++current, total, label: page.title });
     }
+    this.checkActive();
+    if (rootForLinks) {
+      await this.writeRootLinks(rootForLinks, destination);
+      await this.app.fileManager.processFrontMatter(rootForLinks, (fm) => {
+        delete fm[NOTION_ROOT_LINKS_PENDING];
+      });
+    }
     return { destination, pages: this.pages.length, attachments: this.attachments.length - attachmentFailures.length, attachmentFailures };
+  }
+  async writeRootLinks(root, destination) {
+    const pageFolders = new Set(this.pages.map((page) => sourceKey(page.targetFolderPath)));
+    const links = [];
+    for (const page of this.pages) {
+      let folder = dirname(page.targetPath);
+      while (folder && !pageFolders.has(sourceKey(folder))) folder = dirname(folder);
+      if (!folder) links.push(renderImportPageLink(destination, page.targetPath, page.targetTitle));
+    }
+    if (!links.length) return;
+    await this.app.vault.process(root, (current) => {
+      const info = (0, import_obsidian5.getFrontMatterInfo)(current);
+      if (current.slice(info.contentStart).trim()) return current;
+      const prefix = info.exists ? current.trimEnd() + "\n\n" : "";
+      return prefix + links.join("\n\n") + "\n";
+    });
   }
   async readImportProperties(file) {
     const info = (0, import_obsidian5.getFrontMatterInfo)(await this.app.vault.read(file));
@@ -11301,7 +11360,9 @@ async function prepareArchive(app, file, buildinSignal) {
     buildinSignal?.throwIfAborted();
     if (!pages.length) throw new Error("pages-not-found");
     if (format === "buildin-md") applyBuildinLinkTitles(pages);
-    const renamedCount = assignTargets(pages, format);
+    const wrapper = format === "notion-md" ? "Notion MD" : format === "notion-html" ? "Export-Notion HTML" : "";
+    const unwrap = Boolean(wrapper && archive.files.every(({ path }) => sourceKey(path).startsWith(`${sourceKey(wrapper)}/`)));
+    const renamedCount = assignTargets(pages, format, unwrap);
     const attachments = assignAttachments(archive.files, pages, format);
     const unresolvedLinksCount = countUnresolvedLinks(pages, attachments, format);
     return new NaitFlowImportPlan(
@@ -11368,7 +11429,7 @@ function applyBuildinLinkTitles(pages) {
     }
   }
 }
-function assignTargets(pages, format) {
+function assignTargets(pages, format, unwrap = false) {
   const bySourceFolder = /* @__PURE__ */ new Map();
   for (const page of pages) bySourceFolder.set(sourceKey(page.sourceFolderPath), page);
   for (const page of pages) page.parent = bySourceFolder.get(sourceKey(dirname(page.sourcePath)));
@@ -11390,7 +11451,7 @@ function assignTargets(pages, format) {
       if (title !== page.title) renamedCount += 1;
       used.add(title.toLocaleLowerCase());
       page.targetTitle = title;
-      const fallbackParent = page.parent ? parentTargetFolder : cleanUnpairedParent(dirname(page.sourcePath), format, bySourceFolder);
+      const fallbackParent = page.parent ? parentTargetFolder : cleanUnpairedParent(dirname(page.sourcePath), format, bySourceFolder, unwrap);
       page.targetPath = normalizeSourcePath(`${fallbackParent}/${title}.md`);
       page.targetFolderPath = stripExtension(page.targetPath);
       assignGroup(page, page.targetFolderPath);
@@ -11548,6 +11609,9 @@ function htmlTargets(html2) {
     ...Array.from(body.querySelectorAll("img[src]")).filter((element) => !element.matches(".link-to-page a[href] img.icon")).map((element) => element.getAttribute("src") ?? "")
   ];
 }
+function renderImportPageLink(destination, targetPath, label) {
+  return renderResolvedLink({ kind: "page", targetPath }, destination, label, false, void 0, label.includes("|"));
+}
 function renderResolvedLink(target, destination, label, embed2, filesFolder, useMarkdown = false) {
   const fullPath = (0, import_obsidian5.normalizePath)(`${destination}/${target.targetPath}`);
   label = label.trim() || target.page?.targetTitle || "";
@@ -11643,11 +11707,11 @@ function markdownTitle(markdown) {
 function htmlTitle(html2) {
   return new DOMParser().parseFromString(html2, "text/html").title.replace(/\s+/g, " ").trim();
 }
-function cleanUnpairedParent(path, format, pageFolders) {
+function cleanUnpairedParent(path, format, pageFolders, unwrap) {
   if (!path) return "";
   const segments = normalizeSourcePath(path).split("/").filter(Boolean);
   const result = [];
-  let current = "";
+  let current = unwrap ? segments.shift() ?? "" : "";
   for (const segment of segments) {
     current = normalizeSourcePath(`${current}/${segment}`);
     const paired = pageFolders.get(sourceKey(current));
@@ -11749,6 +11813,23 @@ function pathDepth(value) {
 }
 
 // src/import-modal.ts
+function protectImportBackdrop(modal) {
+  const lifetime = new AbortController();
+  modal.containerEl.addEventListener("click", (event) => {
+    if (!event.composedPath().includes(modal.modalEl)) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  }, { capture: true, signal: lifetime.signal });
+  return lifetime;
+}
+function showImportResultCounts(parent, rows) {
+  const counts = parent.createEl("dl", { cls: "naitflow-import-result-counts" });
+  for (const [label, value] of rows) {
+    counts.createEl("dt", { text: label });
+    counts.createEl("dd", { text: String(value) });
+  }
+}
 function chooseImportArchive(plugin) {
   if (import_obsidian6.Platform.isDesktopApp && window.electron?.remote?.dialog) {
     const paths = window.electron.remote.dialog.showOpenDialogSync({
@@ -11808,14 +11889,17 @@ var ImportPreviewModal = class extends import_obsidian6.Modal {
     this.plugin = plugin;
     this.plan = plan;
   }
+  backdrop;
   running = false;
   finished = false;
   onOpen() {
+    this.backdrop = protectImportBackdrop(this);
     this.modalEl.addClass("naitflow-modal", "naitflow-import-modal");
     this.setTitle(t("importData"));
     this.renderPreview();
   }
   onClose() {
+    this.backdrop?.abort();
     this.contentEl.empty();
     if (!this.running) void this.plan.close();
   }
@@ -12154,7 +12238,7 @@ var PageHeaderManager = class {
     let value = initial;
     let startY = 0;
     let startValue = value;
-    const move = (event) => {
+    const move2 = (event) => {
       if (!cover.hasClass("is-dragging")) return;
       const delta = (event.clientY - startY) / Math.max(1, cover.clientHeight) * 100;
       value = Math.max(0, Math.min(100, startValue - delta));
@@ -12172,7 +12256,7 @@ var PageHeaderManager = class {
       cover.addClass("is-dragging");
       image.setPointerCapture(event.pointerId);
     };
-    image.onpointermove = move;
+    image.onpointermove = move2;
     image.onpointerup = up;
     image.onpointercancel = up;
     button.onclick = () => {
@@ -12446,9 +12530,9 @@ var VaultFilePicker = class extends import_obsidian9.FuzzySuggestModal {
 };
 
 // src/block-drag.ts
-var import_state = require("@codemirror/state");
-var import_view = require("@codemirror/view");
-var import_obsidian10 = require("obsidian");
+var import_state4 = require("@codemirror/state");
+var import_view4 = require("@codemirror/view");
+var import_obsidian13 = require("obsidian");
 
 // src/markdown-blocks.ts
 var listMarker = (line) => /^( {0,3})([-+*]|\d+[.)])[ \t]+/.exec(line);
@@ -12619,34 +12703,717 @@ function moveMarkdownBlock(text, blocks, source2, boundary) {
   return { from: blocks[lo].from, to: blocks[hi].to, insert, selection };
 }
 
+// src/literal-star-lines.ts
+var import_state3 = require("@codemirror/state");
+var import_view3 = require("@codemirror/view");
+var import_obsidian12 = require("obsidian");
+
+// src/divider-input.ts
+var import_state = require("@codemirror/state");
+var import_view = require("@codemirror/view");
+var import_obsidian10 = require("obsidian");
+var pendingDash = import_state.StateEffect.define();
+var dashSequence = import_state.StateField.define({
+  create: () => null,
+  update(value, transaction) {
+    for (const effect of transaction.effects) {
+      if (effect.is(pendingDash)) return { end: effect.value, text: "\u2014" };
+    }
+    const before = transaction.startState;
+    const { main, ranges } = before.selection;
+    const next = transaction.newSelection.main;
+    if (transaction.isUserEvent("input.type") && before.field(import_obsidian10.editorLivePreviewField, false) && ranges.length === 1 && main.empty && !before.doc.lineAt(main.head).length && transaction.newDoc.length === before.doc.length + 1 && next.empty && next.head === main.head + 1 && transaction.newDoc.lineAt(next.head).text === "-") {
+      return { end: next.head, text: "-" };
+    }
+    return transaction.docChanged || transaction.selection ? null : value;
+  }
+});
+function dividerDraftLine(state) {
+  const draft = state.field(dashSequence, false);
+  if (!draft) return void 0;
+  const line = state.doc.lineAt(draft.end);
+  return line.text === draft.text ? line : void 0;
+}
+var dividerInputExtension = [dashSequence, import_state.Prec.highest(import_view.EditorView.inputHandler.of((view, from, to, text) => {
+  const { state } = view;
+  if (text !== "-" || from !== to || state.readOnly || view.composing || state.selection.ranges.length !== 1 || !state.selection.main.empty || state.selection.main.head !== from || !state.field(import_obsidian10.editorLivePreviewField, false) || state.field(import_obsidian10.editorInfoField, false)?.file?.extension !== "md") return false;
+  const { doc } = state;
+  const line = doc.lineAt(from);
+  if (from !== line.to) return false;
+  if (line.text === "-") {
+    const block = markdownBlocks(doc.toString()).find((block2) => block2.from <= line.from && block2.to >= line.to);
+    if (!block || block.kind === "code" || block.kind === "html" || block.kind === "math" || block.kind === "quote") return false;
+    view.dispatch({
+      changes: { from: line.from, to, insert: "\u2014" },
+      selection: { anchor: from },
+      effects: pendingDash.of(from),
+      userEvent: "input.type",
+      scrollIntoView: true
+    });
+    return true;
+  }
+  if (line.text !== "\u2014" || state.field(dashSequence)?.end !== from) return false;
+  const before = line.number === 1 || doc.line(line.number - 1).text.trim() ? "\n" : "";
+  const reuseNextLine = line.number < doc.lines && !doc.line(line.number + 1).text.length;
+  view.dispatch({
+    changes: { from: line.from, to, insert: before + "---" + (reuseNextLine ? "" : "\n") },
+    selection: { anchor: line.from + before.length + 4 },
+    userEvent: "input.type",
+    scrollIntoView: true
+  });
+  return true;
+}))];
+
+// src/inline-emphasis.ts
+var import_state2 = require("@codemirror/state");
+var import_view2 = require("@codemirror/view");
+var import_obsidian11 = require("obsidian");
+
+// src/star-emphasis.ts
+var plainText = /^ {0,3}\*[\p{L}\p{N}\p{M}* \t.,!?…:;–—-]*$/u;
+var letterOrDigit = /[\p{L}\p{N}]/u;
+var wordCharacter = /[\p{L}\p{N}\p{M}]/u;
+function parseStarLine(text, start = 0) {
+  if (!plainText.test(text) || !letterOrDigit.test(text) || /^ {0,3}\*[ \t]/.test(text)) return null;
+  const runs = [];
+  const pairs = [];
+  let opening;
+  for (const match of text.matchAll(/\*+/g)) {
+    const literal = match[0];
+    const from = match.index;
+    const to = from + literal.length;
+    const run = { from: start + from, to: start + to, literal, hiddenBefore: 0 };
+    runs.push(run);
+    const previous = text[from - 1] ?? "";
+    const next = text[to] ?? "";
+    const canOpen = literal.length <= 3 && !wordCharacter.test(previous) && letterOrDigit.test(next);
+    if (opening) {
+      const openingWidth = opening.literal.length;
+      const width = Math.min(openingWidth, literal.length);
+      if (previous && !/\s/u.test(previous) && (literal.length >= openingWidth || openingWidth === 3 && literal.length === 2)) {
+        const pair = { from: opening.to - width, bodyFrom: opening.to, bodyTo: run.from, to: run.from + width };
+        opening.literal = opening.literal.slice(0, -width);
+        opening.pair = run.pair = pair;
+        run.literal = literal.slice(width);
+        run.hiddenBefore = width;
+        pairs.push(pair);
+        opening = void 0;
+        continue;
+      }
+      if (canOpen) return null;
+    }
+    opening = canOpen ? run : void 0;
+  }
+  const unfinishedWord = !!opening && /^\p{L}/u.test(text.slice(opening.to - start));
+  return { runs, pairs, unfinishedWord };
+}
+var projections = /* @__PURE__ */ new WeakMap();
+function starLines(doc) {
+  const cached = projections.get(doc);
+  if (cached) return cached;
+  const result = /* @__PURE__ */ new Map();
+  const text = doc.toString();
+  if (/^ {0,3}\*/m.test(text)) {
+    for (const block of markdownBlocks(text)) {
+      if (block.kind !== "paragraph" && block.kind !== "heading") continue;
+      const end = doc.lineAt(block.to).number;
+      for (let n = doc.lineAt(block.from).number; n <= end; n++) {
+        const line = doc.line(n);
+        const projection = parseStarLine(line.text, line.from);
+        if (!projection) continue;
+        if (projection.unfinishedWord && /[^\s*]\*+(?![\p{L}\p{N}*])/u.test(doc.sliceString(line.to, block.to))) continue;
+        result.set(line.from, projection);
+      }
+    }
+  }
+  projections.set(doc, result);
+  return result;
+}
+
+// src/inline-emphasis.ts
+var projectedLine = import_view2.Decoration.line({ class: "naitflow-star-edit-line" });
+var emphasisBodies = [
+  import_view2.Decoration.mark({ class: "naitflow-star-italic" }),
+  import_view2.Decoration.mark({ class: "naitflow-star-bold" }),
+  import_view2.Decoration.mark({ class: "naitflow-star-bold naitflow-star-italic" })
+];
+var trailingStarsClass = "naitflow-trailing-star";
+var LiteralStars = class extends import_view2.WidgetType {
+  constructor(text, hiddenBefore) {
+    super();
+    this.text = text;
+    this.hiddenBefore = hiddenBefore;
+  }
+  eq(other) {
+    return this.text === other.text && this.hiddenBefore === other.hiddenBefore;
+  }
+  toDOM(view) {
+    const span = view.dom.ownerDocument.createElement("span");
+    span.className = trailingStarsClass;
+    span.dataset.hiddenBefore = String(this.hiddenBefore);
+    span.textContent = this.text;
+    return span;
+  }
+  coordsAt(element, offset) {
+    if (!element.firstChild) return null;
+    const range = element.ownerDocument.createRange();
+    range.setStart(element.firstChild, Math.min(this.text.length, Math.max(0, offset - this.hiddenBefore)));
+    range.collapse(true);
+    return range.getBoundingClientRect();
+  }
+  ignoreEvent() {
+    return false;
+  }
+};
+var { syntaxTree } = require("@codemirror/language");
+function inMarkdownPreview(state) {
+  return !!state.field(import_obsidian11.editorLivePreviewField, false) && state.field(import_obsidian11.editorInfoField, false)?.file?.extension === "md";
+}
+function emphasisMarks(view) {
+  const { state } = view;
+  if (!inMarkdownPreview(state)) return import_view2.Decoration.none;
+  const ranges = [];
+  const projections2 = starLines(state.doc);
+  const tree = syntaxTree(state);
+  let scannedTo = -1;
+  for (const visible of view.visibleRanges) {
+    const first = state.doc.lineAt(visible.from);
+    const last = state.doc.lineAt(visible.to);
+    const from = Math.max(scannedTo + 1, first.from);
+    const to = last.to;
+    if (from >= to) continue;
+    scannedTo = to;
+    for (let n = first.number; n <= last.number; n++) {
+      const line = state.doc.line(n);
+      const projection = projections2.get(line.from);
+      if (!projection || line.from < from) continue;
+      ranges.push(projectedLine.range(line.from));
+      for (const run of projection.runs) {
+        const widget = run.literal ? new LiteralStars(run.literal, run.hiddenBefore) : void 0;
+        ranges.push(import_view2.Decoration.replace({ pair: run.pair, widget }).range(run.from, run.to));
+      }
+      for (const pair of projection.pairs) {
+        ranges.push(emphasisBodies[pair.bodyFrom - pair.from - 1].range(pair.bodyFrom, pair.bodyTo));
+      }
+    }
+    let opening;
+    tree.iterate({ from, to, enter(node) {
+      if (!/(?:^|_)formatting-(?:em|strong)(?:_|$)/.test(node.name)) return;
+      const line = state.doc.lineAt(node.from);
+      if (projections2.has(line.from)) {
+        opening = void 0;
+        return;
+      }
+      const stars = state.sliceDoc(node.from, node.to);
+      const closing = /formatting-(?:em|strong)-end(?:_|$)/.test(node.name);
+      const complete = /^\*{1,3}$/.test(stars) && line.text[node.from - line.from - 1] !== "*" && line.text[node.to - line.from] !== "*";
+      if (complete && closing) {
+        if (opening?.stars === stars && node.to <= opening.lineEnd && opening.to < node.from) {
+          const pair = { from: opening.from, bodyFrom: opening.to, bodyTo: node.from, to: node.to };
+          const hidden = import_view2.Decoration.replace({ pair });
+          ranges.push(hidden.range(pair.from, pair.bodyFrom), hidden.range(pair.bodyTo, pair.to));
+        }
+        opening = void 0;
+      } else {
+        opening = complete ? { from: node.from, to: node.to, lineEnd: line.to, stars } : void 0;
+      }
+    } });
+  }
+  return import_view2.Decoration.set(ranges, true);
+}
+var marks = import_view2.ViewPlugin.fromClass(class {
+  decorations;
+  constructor(view) {
+    this.decorations = emphasisMarks(view);
+  }
+  update(update) {
+    if (update.docChanged || update.viewportChanged || syntaxTree(update.startState) !== syntaxTree(update.state) || inMarkdownPreview(update.startState) !== inMarkdownPreview(update.state)) {
+      this.decorations = emphasisMarks(update.view);
+    }
+  }
+}, {
+  decorations: (value) => value.decorations
+});
+function pastMarker(view, pos, forward) {
+  let result = pos;
+  view.plugin(marks)?.decorations.between(pos, pos, (from, to, mark2) => {
+    const pair = mark2.spec.pair;
+    if (pair && pos >= pair.from && pos <= pair.to) {
+      result = forward ? Math.max(result, Math.min(to, pair.to)) : Math.min(result, Math.max(from, pair.from));
+    }
+  });
+  return result;
+}
+function extendedSelection(view, anchor, head) {
+  const from = Math.min(anchor, head), to = Math.max(anchor, head);
+  for (const pos of [anchor, head]) {
+    view.plugin(marks)?.decorations.between(pos, pos, (_from, _to, mark2) => {
+      const pair = mark2.spec.pair;
+      if (!pair) return;
+      if (from >= pair.from && to <= pair.to && from < pair.bodyTo && to > pair.bodyFrom) {
+        anchor = Math.max(pair.bodyFrom, Math.min(pair.bodyTo, anchor));
+        head = Math.max(pair.bodyFrom, Math.min(pair.bodyTo, head));
+      }
+    });
+  }
+  return import_state2.EditorSelection.range(anchor, head);
+}
+function move(view, forward, extend) {
+  const { main, ranges } = view.state.selection;
+  if (!view.plugin(marks)?.decorations.size || ranges.length !== 1 || !main.empty && !extend) return false;
+  if (view.bidiSpans(view.state.doc.lineAt(main.head)).some((span) => span.level !== 0)) return false;
+  const start = pastMarker(view, main.head, forward);
+  const next = view.moveByChar(import_state2.EditorSelection.cursor(start), forward);
+  const head = pastMarker(view, next.head, forward);
+  if (next.head === head && start === main.head) return false;
+  view.dispatch({
+    selection: extend ? extendedSelection(view, main.anchor, head) : import_state2.EditorSelection.cursor(head),
+    scrollIntoView: true,
+    userEvent: "select"
+  });
+  return true;
+}
+function deleteAtMarker(view, forward) {
+  const { main, ranges } = view.state.selection;
+  if (ranges.length !== 1) return false;
+  let pair;
+  view.plugin(marks)?.decorations.between(main.from, main.from, (_from, _to, mark2) => {
+    const candidate = mark2.spec.pair;
+    if (!candidate || main.from < candidate.from || main.from > candidate.to) return;
+    if (main.empty ? forward ? main.head <= candidate.bodyFrom : main.head >= candidate.bodyTo : main.from <= candidate.bodyFrom && main.to >= candidate.bodyTo && main.to <= candidate.to) pair = candidate;
+  });
+  if (!pair) return false;
+  const body = view.state.sliceDoc(pair.bodyFrom, pair.bodyTo);
+  const next = (0, import_state2.findClusterBreak)(body, forward ? 0 : body.length, forward);
+  let from = forward ? pair.bodyFrom : pair.bodyFrom + next;
+  let to = forward ? pair.bodyFrom + next : pair.bodyTo;
+  if (!main.empty || from === pair.bodyFrom && to === pair.bodyTo) {
+    from = pair.from;
+    to = pair.to;
+  }
+  view.dispatch({ changes: { from, to }, scrollIntoView: true, userEvent: forward ? "delete.forward" : "delete.backward" });
+  return true;
+}
+var editingKeys = import_view2.keymap.of([
+  { key: "Backspace", run: (v) => deleteAtMarker(v, false) },
+  { key: "Delete", run: (v) => deleteAtMarker(v, true) },
+  { key: "ArrowRight", run: (v) => move(v, true, false), shift: (v) => move(v, true, true) },
+  { key: "ArrowLeft", run: (v) => move(v, false, false), shift: (v) => move(v, false, true) }
+]);
+var movePastTypedStar = import_state2.EditorState.transactionFilter.of((transaction) => {
+  const { startState, newDoc, newSelection } = transaction;
+  const before = startState.selection.main;
+  const after = newSelection.main;
+  if (!transaction.isUserEvent("input.type") || !inMarkdownPreview(startState) || startState.selection.ranges.length !== 1 || newSelection.ranges.length !== 1 || !before.empty || !after.empty || after.head !== before.head + 1 || newDoc.length !== startState.doc.length + 1 || newDoc.sliceString(before.head, after.head) !== "*") return transaction;
+  const previous = starLines(startState.doc).get(startState.doc.lineAt(before.head).from)?.pairs.find((pair) => pair.bodyTo === before.head);
+  if (!previous) return transaction;
+  const line = newDoc.lineAt(after.head);
+  const next = parseStarLine(line.text, line.from)?.runs.find((run) => run.from === previous.bodyTo && run.hiddenBefore === previous.to - previous.bodyTo);
+  if (!next?.literal) return transaction;
+  return [transaction, { selection: import_state2.EditorSelection.cursor(next.from + next.hiddenBefore + 1), sequential: true }];
+});
+var moveNewlinePastMarkers = import_state2.EditorState.transactionFilter.of((transaction) => {
+  const { startState, newDoc, newSelection } = transaction;
+  const before = startState.selection.main;
+  const after = newSelection.main;
+  if (!transaction.isUserEvent("input") || !inMarkdownPreview(startState) || startState.selection.ranges.length !== 1 || newSelection.ranges.length !== 1 || !before.empty || !after.empty || newDoc.length <= startState.doc.length) return transaction;
+  const line = startState.doc.lineAt(before.head);
+  const pair = starLines(startState.doc).get(line.from)?.pairs.find((candidate) => before.head >= candidate.bodyTo && before.head < candidate.to);
+  if (!pair) return transaction;
+  let inserted = "";
+  transaction.changes.iterChanges((from, to, newFrom, newTo, text) => {
+    if (from === before.head && from === to && newFrom === from && newTo === after.head && newDoc.length - startState.doc.length === text.length) inserted = text.toString();
+  });
+  if (!/^\n[ \t]*$/.test(inserted)) return transaction;
+  const end = pair.to + inserted.length;
+  return [transaction, {
+    changes: [{ from: before.head, to: after.head }, { from: end, insert: inserted }],
+    selection: import_state2.EditorSelection.cursor(end),
+    sequential: true
+  }];
+});
+var inlineEmphasisExtension = import_state2.Prec.highest([marks, editingKeys, movePastTypedStar, moveNewlinePastMarkers]);
+
+// src/literal-star-lines.ts
+var starDivider = /^ {0,3}(?:\*[ \t]*){3,}$/;
+var starEmphasisLine = /^ {0,3}(\*{2,}[ \t]+(?:\*+[ \t]+)*)?(\*+)([\p{L}\p{N}][\p{L}\p{N}\p{M} \t.,!?…:;]*)(\**)[ \t]*$/u;
+var plainLine = import_view3.Decoration.line({ class: "naitflow-plain-star-line" });
+var plainText2 = "naitflow-plain-star-text";
+var PlainStarLine = class extends import_view3.WidgetType {
+  constructor(text, blockClasses) {
+    super();
+    this.text = text;
+    this.blockClasses = blockClasses;
+  }
+  eq(other) {
+    return this.text === other.text && this.blockClasses === other.blockClasses;
+  }
+  toDOM(view) {
+    const element = view.dom.ownerDocument.createElement(this.blockClasses ? "div" : "span");
+    element.className = this.blockClasses ? `${plainText2} ${this.blockClasses}` : plainText2;
+    element.textContent = this.text;
+    return element;
+  }
+  coordsAt(element, offset) {
+    const text = element.firstChild;
+    if (!text) return null;
+    const range = element.ownerDocument.createRange();
+    range.setStart(text, offset);
+    range.collapse(true);
+    return range.getBoundingClientRect();
+  }
+  ignoreEvent() {
+    return false;
+  }
+};
+function starRows(doc) {
+  const candidates = [];
+  const projections2 = starLines(doc);
+  for (let n = 1; n <= doc.lines; n++) {
+    const { from, to, text } = doc.line(n);
+    if (!text.trimStart().startsWith("*")) continue;
+    const divider2 = starDivider.test(text);
+    const [, prefix = "", opening = "", body = "", closing = ""] = starEmphasisLine.exec(text) ?? [];
+    if (divider2 || opening && (opening.length > 3 || opening.length !== closing.length || /[ \t]$/.test(body)) && !projections2.has(from)) {
+      const literalPrefix = !!prefix || /^\p{N}/u.test(body);
+      const markers = !divider2 && (literalPrefix || closing) ? Array.from(text.matchAll(/\*+/g), (match) => ({ at: match.index, text: match[0] })) : [];
+      candidates.push({ from, to, text, divider: divider2, literalPrefix, markers });
+    }
+  }
+  if (!candidates.length) return candidates;
+  const blocks = markdownBlocks(doc.toString());
+  let block = 0;
+  return candidates.filter((row) => {
+    while (blocks[block] && blocks[block].to < row.from) block++;
+    const context = blocks[block];
+    if (!context || context.from > row.from || ["code", "math", "html"].includes(context.kind)) return false;
+    return row.divider || row.literalPrefix || !/[^\s*]\*+(?![\p{L}\p{N}*])/u.test(doc.sliceString(row.to, context.to));
+  });
+}
+function isMarkdownPreview(state) {
+  return state.field(import_obsidian12.editorLivePreviewField, false) === true && state.field(import_obsidian12.editorInfoField, false)?.file?.extension === "md";
+}
+function literalLayout(doc, rows, draft) {
+  const edits = rows.filter((row) => row.divider).map((row) => ({
+    from: row.from,
+    to: row.to,
+    text: row.text.replace(/\*/g, "x")
+  }));
+  if (draft) {
+    edits.push({ from: draft.from, to: draft.to, text: " " });
+    edits.sort((a, b) => a.from - b.from);
+  }
+  if (!edits.length) return void 0;
+  let text = "", from = 0;
+  for (const row of edits) {
+    text += doc.sliceString(from, row.from) + row.text;
+    from = row.to;
+  }
+  return markdownBlocks(text + doc.sliceString(from));
+}
+function decorate(state, rows, layout, heldRow, focused) {
+  const decorations = [];
+  let index = 0;
+  for (const row of rows) {
+    if (focused && row.from !== heldRow && state.selection.ranges.some((range) => range.from <= row.to && range.to >= row.from)) {
+      decorations.push(plainLine.range(row.from));
+      for (const marker of row.markers) {
+        const from = row.from + marker.at;
+        const widget = new PlainStarLine(marker.text);
+        decorations.push(import_view3.Decoration.replace({ widget, inclusive: true }).range(from, from + marker.text.length));
+      }
+    } else {
+      let blockClasses;
+      if (row.divider) {
+        while (layout?.[index] && layout[index].to < row.from) index++;
+        const block = layout?.[index];
+        blockClasses = "cm-line naitflow-plain-star-line";
+        if (block?.kind === "paragraph" && block.from === row.from) blockClasses += " naitflow-paragraph-block-start";
+        if (block?.kind === "paragraph" && block.to === row.to) blockClasses += " naitflow-paragraph-block-end";
+        if (block?.listKind === "bullet" && block.to === row.to) blockClasses += " naitflow-bullet-block-end";
+      }
+      const widget = new PlainStarLine(row.text, blockClasses);
+      decorations.push(import_view3.Decoration.replace({ widget, block: row.divider }).range(row.from, row.to));
+    }
+  }
+  return import_view3.Decoration.set(decorations);
+}
+var holdStarRow = import_state3.StateEffect.define();
+var editorFocus = import_state3.StateEffect.define();
+var noStarRows = {
+  rows: [],
+  layout: void 0,
+  decorations: import_view3.Decoration.none,
+  heldRow: null,
+  focused: false
+};
+var starDecorations = import_state3.StateField.define({
+  create(state) {
+    if (!isMarkdownPreview(state)) return noStarRows;
+    const rows = starRows(state.doc);
+    const layout = literalLayout(state.doc, rows, dividerDraftLine(state));
+    return { rows, layout, decorations: decorate(state, rows, layout, null, false), heldRow: null, focused: false };
+  },
+  update(value, transaction) {
+    const rescan = transaction.docChanged || !isMarkdownPreview(transaction.startState);
+    let heldRow = rescan ? null : value.heldRow;
+    let focused = value.focused || transaction.isUserEvent("input") || transaction.isUserEvent("delete");
+    for (const effect of transaction.effects) {
+      if (effect.is(holdStarRow)) heldRow = effect.value;
+      if (effect.is(editorFocus)) focused = effect.value;
+    }
+    if (!isMarkdownPreview(transaction.state)) return focused ? { ...noStarRows, focused } : noStarRows;
+    if (!rescan && !transaction.selection && heldRow === value.heldRow && focused === value.focused) return value;
+    const rows = rescan ? starRows(transaction.newDoc) : value.rows;
+    const draft = dividerDraftLine(transaction.state);
+    const previousDraft = dividerDraftLine(transaction.startState);
+    const layout = rescan || draft?.from !== previousDraft?.from ? literalLayout(transaction.newDoc, rows, draft) : value.layout;
+    return { rows, layout, decorations: decorate(transaction.state, rows, layout, heldRow, focused), heldRow, focused };
+  },
+  provide: (field) => import_view3.EditorView.decorations.from(field, (value) => value.decorations)
+});
+function literalStarLayout(state) {
+  return state.field(starDecorations, false)?.layout;
+}
+function widgetPosition(view, event) {
+  const target = event.target;
+  const widget = target?.closest?.(`.${plainText2}, .${trailingStarsClass}`);
+  const text = widget?.firstChild;
+  if (!widget || !text) return null;
+  const from = view.posAtDOM(widget);
+  if (widget.classList.contains(trailingStarsClass)) {
+    const bounds = widget.getBoundingClientRect();
+    const length = text.textContent?.length ?? 0;
+    const caret = widget.ownerDocument.caretRangeFromPoint?.(event.clientX, event.clientY);
+    const range2 = widget.ownerDocument.createRange();
+    let left = 0, right = length;
+    if (caret?.startContainer === text) {
+      left = right = caret.startOffset;
+    }
+    while (left < right) {
+      const offset = Math.floor((left + right) / 2);
+      range2.setStart(text, offset);
+      range2.setEnd(text, offset + 1);
+      const glyph = range2.getBoundingClientRect();
+      if (event.clientX > (glyph.left + glyph.right) / 2) left = offset + 1;
+      else right = offset;
+    }
+    if (event.clientX >= bounds.right) left = length;
+    return from + Number(widget.getAttribute("data-hidden-before")) + left;
+  }
+  if (widget.classList.contains("cm-line")) {
+    const bounds = widget.ownerDocument.createRange();
+    bounds.selectNodeContents(widget);
+    if (event.clientX >= bounds.getBoundingClientRect().right) return from + (text.textContent?.length ?? 0);
+  }
+  const range = view.dom.ownerDocument.caretRangeFromPoint?.(event.clientX, event.clientY);
+  if (!range || range.startContainer !== text) return null;
+  return from + range.startOffset;
+}
+var starSelection = import_view3.EditorView.mouseSelectionStyle.of((view, event) => {
+  if (event.detail !== 1) return null;
+  const start = widgetPosition(view, event);
+  if (start === null) return null;
+  let anchor = start;
+  let selection = view.state.selection;
+  return {
+    get(current, extend, multiple) {
+      const head = current === event ? anchor : widgetPosition(view, current) ?? view.posAtCoords({ x: current.clientX, y: current.clientY }, false);
+      if (extend) return selection.replaceRange(selection.main.extend(head));
+      const lineEnd = head === view.state.doc.lineAt(head).to;
+      const range = anchor === head && lineEnd ? import_state3.EditorSelection.cursor(head, -1) : import_state3.EditorSelection.range(anchor, head);
+      return multiple ? selection.addRange(range) : import_state3.EditorSelection.create([range]);
+    },
+    update(update) {
+      if (!update.docChanged) return;
+      anchor = update.changes.mapPos(anchor);
+      selection = selection.map(update.changes);
+    }
+  };
+});
+var holdDuringMouseSelection = import_view3.ViewPlugin.fromClass(class {
+  constructor(view) {
+    this.view = view;
+    this.document = view.dom.ownerDocument;
+    this.window = this.document.defaultView;
+    this.initialFocusFrame = this.window.requestAnimationFrame(() => {
+      if (view.state.field(starDecorations).focused !== view.hasFocus) {
+        view.dispatch({ effects: editorFocus.of(view.hasFocus) });
+      }
+    });
+  }
+  document;
+  window;
+  initialFocusFrame;
+  frame = 0;
+  start(event) {
+    const target = event.target;
+    const widget = target?.closest?.(`.cm-line.${plainText2}`);
+    if (event.button !== 0 || !widget || !this.view.contentDOM.contains(widget)) return;
+    this.clearMouseHold();
+    const line = this.view.state.doc.lineAt(this.view.posAtDOM(widget));
+    this.view.dispatch({ effects: holdStarRow.of(line.from) });
+    this.document.addEventListener("mouseup", this.release, { capture: true, once: true });
+    this.window.addEventListener("blur", this.release, { once: true });
+  }
+  release = () => {
+    this.clearMouseHold();
+    this.frame = this.window.requestAnimationFrame(() => {
+      this.frame = 0;
+      this.view.dispatch({ effects: holdStarRow.of(null) });
+    });
+  };
+  clearMouseHold() {
+    this.document.removeEventListener("mouseup", this.release, true);
+    this.window.removeEventListener("blur", this.release);
+    this.window.cancelAnimationFrame(this.frame);
+  }
+  destroy() {
+    this.clearMouseHold();
+    this.window.cancelAnimationFrame(this.initialFocusFrame);
+  }
+}, {
+  eventObservers: { mousedown(event) {
+    this.start(event);
+  } }
+});
+var literalStarLinesExtension = import_state3.Prec.highest([
+  starDecorations,
+  import_view3.EditorView.focusChangeEffect.of((_state, focusing) => editorFocus.of(focusing)),
+  holdDuringMouseSelection,
+  starSelection,
+  (0, import_view3.drawSelection)()
+]);
+
 // src/block-drag.ts
-var selectBlock = import_state.StateEffect.define();
-var bulletBlockStart = import_view.Decoration.line({ class: "naitflow-bullet-block-start" });
-var bulletBlockEnd = import_view.Decoration.line({ class: "naitflow-bullet-block-end" });
-var paragraphBlockStart = import_view.Decoration.line({ class: "naitflow-paragraph-block-start" });
-var paragraphBlockEnd = import_view.Decoration.line({ class: "naitflow-paragraph-block-end" });
-var selectedBlock = import_state.StateField.define({
+var selectBlock = import_state4.StateEffect.define();
+var bulletBlockStart = import_view4.Decoration.line({ class: "naitflow-bullet-block-start" });
+var bulletBlockEnd = import_view4.Decoration.line({ class: "naitflow-bullet-block-end" });
+var paragraphBlockStart = import_view4.Decoration.line({ class: "naitflow-paragraph-block-start" });
+var paragraphBlockEnd = import_view4.Decoration.line({ class: "naitflow-paragraph-block-end" });
+var dashDivider = (doc, block) => block.kind === "divider" && /^ {0,3}---[ \t]*$/.test(doc.sliceString(block.from, block.to));
+function inMarkdownPreview2(state) {
+  return state.field(import_obsidian13.editorLivePreviewField, false) === true && state.field(import_obsidian13.editorInfoField, false)?.file?.extension === "md";
+}
+var DividerWidget = class extends import_view4.WidgetType {
+  constructor(selected) {
+    super();
+    this.selected = selected;
+  }
+  eq(other) {
+    return this.selected === other.selected;
+  }
+  get estimatedHeight() {
+    return 12;
+  }
+  toDOM(view) {
+    const row = view.dom.ownerDocument.createElement("div");
+    row.className = "hr cm-line naitflow-divider";
+    this.updateDOM(row);
+    row.append(row.ownerDocument.createElement("br"), row.ownerDocument.createElement("hr"));
+    return row;
+  }
+  updateDOM(row) {
+    row.classList.toggle("naitflow-block-selected", this.selected);
+    row.classList.toggle("naitflow-divider-selected", this.selected);
+    return true;
+  }
+  ignoreEvent() {
+    return false;
+  }
+};
+var dividerLine = import_view4.Decoration.replace({ block: true, widget: new DividerWidget(false) });
+var selectedDivider = import_view4.Decoration.replace({ block: true, widget: new DividerWidget(true) });
+var dividerGap = import_view4.Decoration.line({ class: "naitflow-divider-gap" });
+function findDividers(state) {
+  const text = inMarkdownPreview2(state) ? state.doc.toString() : "";
+  const parsed = /^ {0,3}---[ \t]*$/m.test(text) ? markdownBlocks(text) : [];
+  const blocks = [];
+  const gaps = [];
+  for (const [index, block] of parsed.entries()) {
+    if (!dashDivider(state.doc, block)) continue;
+    blocks.push(block);
+    const previous = parsed[index - 1];
+    if (previous?.kind === "paragraph" && state.sliceDoc(previous.to, block.from) === "\n\n") {
+      gaps.push(dividerGap.range(block.from - 1));
+    }
+  }
+  const ranges = blocks.map((block) => dividerLine.range(block.from, block.to));
+  return { blocks, gaps, atoms: import_view4.Decoration.set(ranges), display: import_view4.Decoration.set([...gaps, ...ranges], true) };
+}
+var dividerBlocks = import_state4.StateField.define({
+  create: findDividers,
+  update(value, transaction) {
+    return transaction.docChanged || inMarkdownPreview2(transaction.startState) !== inMarkdownPreview2(transaction.state) ? findDividers(transaction.state) : value;
+  }
+});
+var selectedBlock = import_state4.StateField.define({
   create: () => null,
   update(block, tr) {
     for (const effect of tr.effects) if (effect.is(selectBlock)) return effect.value;
     return tr.docChanged ? null : block;
   },
-  provide: (field) => import_view.EditorView.decorations.compute([field], (state) => {
+  provide: (field) => import_state4.Prec.highest(import_view4.EditorView.decorations.compute([field, import_obsidian13.editorLivePreviewField], (state) => {
     const blocks = state.field(field);
-    if (!blocks) return import_view.Decoration.none;
+    if (!blocks) return import_view4.Decoration.none;
     const rows = [];
     for (const block of blocks) {
+      if (inMarkdownPreview2(state) && dashDivider(state.doc, block)) continue;
       const first = state.doc.lineAt(block.from).number;
       const last = state.doc.lineAt(block.to).number;
       const type = block.listKind === "bullet" ? " is-bulleted" : block.kind === "paragraph" ? " is-paragraph" : "";
       for (let n = first; n <= last; n++) {
         const edges = `${n === first ? " is-first" : ""}${n === last ? " is-last" : ""}`;
-        rows.push(import_view.Decoration.line({ class: `naitflow-block-selected${type}${edges}` }).range(state.doc.line(n).from));
+        rows.push(import_view4.Decoration.line({ class: `naitflow-block-selected${type}${edges}` }).range(state.doc.line(n).from));
       }
     }
-    return import_view.Decoration.set(rows);
-  })
+    return import_view4.Decoration.set(rows);
+  }))
 });
+var dividerDecorations = import_state4.Prec.highest(import_view4.EditorView.decorations.compute([dividerBlocks, selectedBlock], (state) => {
+  const { blocks, gaps, display } = state.field(dividerBlocks);
+  const selection = state.field(selectedBlock);
+  if (!selection || !blocks.length) return display;
+  const selected = new Set(selection.map((block) => block.from));
+  return import_view4.Decoration.set([...gaps, ...blocks.map((block) => (selected.has(block.from) ? selectedDivider : dividerLine).range(block.from, block.to))], true);
+}));
+var keepCaretOffDivider = import_state4.EditorState.transactionFilter.of((transaction) => {
+  const { main, ranges } = transaction.newSelection;
+  if (!transaction.selection && !transaction.docChanged || ranges.length !== 1 || !main.empty || !/^ {0,3}---[ \t]*$/.test(transaction.newDoc.lineAt(main.head).text)) return transaction;
+  const { state } = transaction;
+  if (state.readOnly || !state.facet(import_view4.EditorView.editable) || !inMarkdownPreview2(state)) return transaction;
+  const { blocks } = state.field(dividerBlocks);
+  const index = blocks.findIndex((block2) => main.head >= block2.from && main.head <= block2.to);
+  if (index < 0) return transaction;
+  const block = blocks[index];
+  let before = block.from - 1;
+  let after = block.to + 1;
+  for (let i = index - 1; blocks[i]?.to === before; i--) before = blocks[i].from - 1;
+  for (let i = index + 1; blocks[i]?.from === after; i++) after = blocks[i].to + 1;
+  const goingUp = transaction.startState.selection.main.head > main.head;
+  const anchor = goingUp && before >= 0 || after > transaction.newDoc.length ? before : after;
+  return anchor < 0 ? transaction : [transaction, { selection: { anchor }, sequential: true }];
+});
+function backspaceBelowDivider(view) {
+  const { state } = view;
+  const { main, ranges } = state.selection;
+  if (state.readOnly || !state.facet(import_view4.EditorView.editable) || ranges.length !== 1 || !main.empty) return false;
+  const line = state.doc.lineAt(main.head);
+  if (line.length || line.number === 1) return false;
+  const divider2 = state.field(dividerBlocks).blocks.find((block) => block.to + 1 === line.from);
+  if (!divider2) return false;
+  if (line.number < state.doc.lines) {
+    view.dispatch({
+      changes: { from: line.from, to: line.from + 1 },
+      selection: { anchor: line.from },
+      userEvent: "delete.backward",
+      scrollIntoView: true
+    });
+  } else {
+    view.dispatch({ effects: selectBlock.of([divider2]), userEvent: "select" });
+  }
+  return true;
+}
 var BlockDragView = class {
   constructor(view) {
     this.view = view;
@@ -12658,12 +13425,13 @@ var BlockDragView = class {
     this.add.type = "button";
     this.add.className = "clickable-icon naitflow-block-add";
     this.add.setAttribute("aria-label", t("blockAddLabel"));
-    (0, import_obsidian10.setIcon)(this.add, "plus");
-    (0, import_obsidian10.setTooltip)(this.add, t("blockAddHint"), { placement: "bottom" });
+    (0, import_obsidian13.setIcon)(this.add, "plus");
+    (0, import_obsidian13.setTooltip)(this.add, t("blockAddHint"), { placement: "bottom" });
     this.handle = this.document.createElement("button");
     this.handle.type = "button";
     this.handle.className = "clickable-icon naitflow-block-handle";
-    (0, import_obsidian10.setTooltip)(this.handle, t("blockDragHint"), { placement: "bottom", classes: ["naitflow-block-handle-tooltip"], gap: 6 });
+    (0, import_obsidian13.setTooltip)(this.handle, t("blockDragHint"), { placement: "bottom", classes: ["naitflow-block-handle-tooltip"], gap: 6 });
+    this.handle.setAttribute("aria-label", t("blockDragHint"));
     this.handle.setAttribute("aria-haspopup", "menu");
     this.handle.setAttribute("aria-keyshortcuts", "Alt+ArrowUp Alt+ArrowDown");
     this.handle.draggable = false;
@@ -12692,7 +13460,7 @@ var BlockDragView = class {
     this.win.addEventListener("resize", this.onScroll);
     this.updateBlockSpacing();
   }
-  blockSpacing = import_view.Decoration.none;
+  blockSpacing = import_view4.Decoration.none;
   document;
   win;
   controls;
@@ -12705,6 +13473,7 @@ var BlockDragView = class {
   rangeDrag;
   menu;
   frame = 0;
+  controlsFrame = 0;
   leaveTimer;
   update(update) {
     if (update.docChanged) {
@@ -12713,35 +13482,39 @@ var BlockDragView = class {
       this.menu?.hide();
       if (this.drag) {
         this.stopDrag();
-        new import_obsidian10.Notice(t("blockDragChanged"));
+        new import_obsidian13.Notice(t("blockDragChanged"));
       }
     }
-    if (update.docChanged || update.startState.field(import_obsidian10.editorLivePreviewField, false) !== update.state.field(import_obsidian10.editorLivePreviewField, false) || update.startState.field(import_obsidian10.editorInfoField, false)?.file !== update.state.field(import_obsidian10.editorInfoField, false)?.file) {
+    if (update.docChanged || literalStarLayout(update.startState) !== literalStarLayout(update.state) || update.startState.field(import_obsidian13.editorLivePreviewField, false) !== update.state.field(import_obsidian13.editorLivePreviewField, false) || update.startState.field(import_obsidian13.editorInfoField, false)?.file !== update.state.field(import_obsidian13.editorInfoField, false)?.file) {
       this.updateBlockSpacing();
     }
     if (update.docChanged || update.viewportChanged || update.geometryChanged || update.selectionSet) this.hide();
+    if (update.startState.field(selectedBlock) !== update.state.field(selectedBlock) || update.geometryChanged) {
+      this.positionSelectedDivider();
+    }
   }
   editable() {
-    return !this.view.state.readOnly && this.view.state.facet(import_view.EditorView.editable) && this.view.state.field(import_obsidian10.editorInfoField, false)?.file?.extension.toLowerCase() === "md";
+    return !this.view.state.readOnly && this.view.state.facet(import_view4.EditorView.editable) && this.view.state.field(import_obsidian13.editorInfoField, false)?.file?.extension.toLowerCase() === "md";
   }
   getBlocks() {
     return this.blocks ??= markdownBlocks(this.view.state.doc.toString());
   }
   updateBlockSpacing() {
     const { state } = this.view;
-    if (!state.field(import_obsidian10.editorLivePreviewField, false) || state.field(import_obsidian10.editorInfoField, false)?.file?.extension.toLowerCase() !== "md") {
-      this.blockSpacing = import_view.Decoration.none;
+    if (!state.field(import_obsidian13.editorLivePreviewField, false) || state.field(import_obsidian13.editorInfoField, false)?.file?.extension.toLowerCase() !== "md") {
+      this.blockSpacing = import_view4.Decoration.none;
       return;
     }
+    const blocks = literalStarLayout(state) ?? this.getBlocks();
     const rows = [];
-    for (const block of this.getBlocks()) {
+    for (const block of blocks) {
       if (block.listKind === "bullet") {
         rows.push(bulletBlockStart.range(block.from), bulletBlockEnd.range(state.doc.lineAt(block.to).from));
       } else if (block.kind === "paragraph") {
         rows.push(paragraphBlockStart.range(block.from), paragraphBlockEnd.range(state.doc.lineAt(block.to).from));
       }
     }
-    this.blockSpacing = import_view.Decoration.set(rows);
+    this.blockSpacing = import_view4.Decoration.set(rows);
   }
   onHover = (event) => {
     if (this.rangeDrag) {
@@ -12767,12 +13540,16 @@ var BlockDragView = class {
       return;
     }
     const blocks = this.getBlocks();
-    const index = blocks.findIndex((block2) => position >= block2.from && position <= block2.to);
+    const index = blocks.findIndex((block) => position >= block.from && position <= block.to);
     if (index < 0) {
       this.hide();
       return;
     }
-    const block = blocks[index];
+    this.showControls(index);
+  };
+  showControls(index) {
+    const block = this.getBlocks()[index];
+    const divider2 = inMarkdownPreview2(this.view.state) && dashDivider(this.view.state.doc, block);
     const coordinates = this.view.coordsAtPos(block.from);
     const clip = this.view.scrollDOM.getBoundingClientRect();
     if (!coordinates || coordinates.top < clip.top || coordinates.top >= clip.bottom) {
@@ -12793,10 +13570,23 @@ var BlockDragView = class {
     this.current = index;
     this.handle.dataset.blockFrom = String(block.from);
     const hasWiderHighlight = block.kind === "paragraph" || block.listKind === "bullet";
-    const highlightInset = hasWiderHighlight && this.view.state.field(import_obsidian10.editorLivePreviewField, false) ? 1 : 0;
+    const highlightInset = hasWiderHighlight && this.view.state.field(import_obsidian13.editorLivePreviewField, false) ? 1 : 0;
     this.controls.style.left = `${controlsLeft - highlightInset}px`;
-    this.controls.style.top = `${coordinates.top}px`;
-  };
+    const rowBox = this.view.lineBlockAt(block.from);
+    const y = divider2 ? this.view.documentTop + rowBox.top + (rowBox.height - this.handle.offsetHeight) / 2 : coordinates.top;
+    this.controls.style.top = `${y}px`;
+  }
+  positionSelectedDivider() {
+    this.win.cancelAnimationFrame(this.controlsFrame);
+    this.controlsFrame = this.win.requestAnimationFrame(() => {
+      this.controlsFrame = 0;
+      if (this.drag || this.menu || this.rangeDrag || !this.editable() || !inMarkdownPreview2(this.view.state)) return;
+      const selected = this.view.state.field(selectedBlock);
+      if (selected?.length !== 1 || !dashDivider(this.view.state.doc, selected[0])) return;
+      const index = this.getBlocks().findIndex((block) => block.from === selected[0].from);
+      if (index >= 0) this.showControls(index);
+    });
+  }
   onLeave = (event) => {
     if (this.drag) return;
     const next = event.relatedTarget;
@@ -12809,7 +13599,10 @@ var BlockDragView = class {
     this.leaveTimer = void 0;
   };
   onScroll = () => {
-    if (!this.drag) this.hide();
+    if (!this.drag) {
+      this.hide();
+      this.positionSelectedDivider();
+    }
   };
   hide() {
     if (this.drag) return;
@@ -12821,7 +13614,7 @@ var BlockDragView = class {
     event.preventDefault();
   };
   onRangeStart = (event) => {
-    if (event.button !== 0 || event.shiftKey || event.pointerType === "touch" || this.menu || this.drag || !this.editable() || !this.view.state.field(import_obsidian10.editorLivePreviewField, false)) return;
+    if (event.button !== 0 || event.shiftKey || event.pointerType === "touch" || this.menu || this.drag || !this.editable() || !this.view.state.field(import_obsidian13.editorLivePreviewField, false)) return;
     const target = event.target;
     if (!target.closest(".cm-content, .cm-contentContainer, .cm-sizer, .cm-scroller") || target.closest(".cm-gutters, button, a, input, .cm-fold-indicator, .naitflow-page-header, .inline-title")) return;
     const scroller = this.view.scrollDOM;
@@ -12841,7 +13634,18 @@ var BlockDragView = class {
     this.view.focus();
     this.rangeDrag = { pointer: event.pointerId, anchor, end: null, x: event.clientX, y: event.clientY, fromBelow };
     this.view.dom.setPointerCapture(event.pointerId);
+    const belowDivider = fromBelow ? this.caretBelowLastDivider(event.clientY) : null;
+    if (belowDivider !== null) {
+      this.view.dispatch({ selection: import_state4.EditorSelection.cursor(belowDivider), userEvent: "select.pointer" });
+    }
   };
+  caretBelowLastDivider(y) {
+    const { state } = this.view;
+    const divider2 = state.field(dividerBlocks).blocks.at(-1);
+    if (!divider2 || !/^\n+$/.test(state.sliceDoc(divider2.to))) return null;
+    const line = this.view.lineBlockAtHeight(y - this.view.documentTop);
+    return Math.max(divider2.to + 1, line.from);
+  }
   blockByHeight(y) {
     const line = this.view.lineBlockAtHeight(y - this.view.documentTop);
     return this.getBlocks().findIndex((block) => line.from >= block.from && line.from <= block.to);
@@ -12855,15 +13659,15 @@ var BlockDragView = class {
     if (end < 0 || end === range.end) return;
     range.end = end;
     const blocks = this.getBlocks().slice(Math.min(range.anchor, end), Math.max(range.anchor, end) + 1);
-    this.view.dispatch({ selection: import_state.EditorSelection.cursor(this.view.state.selection.main.head), effects: selectBlock.of(blocks) });
+    this.view.dispatch({ selection: import_state4.EditorSelection.cursor(this.view.state.selection.main.head), effects: selectBlock.of(blocks) });
   }
   onRangeEnd = (event) => {
     const range = this.rangeDrag;
     if (!range || event.pointerId !== range.pointer) return;
     this.stopRange();
     if (event.type === "pointerup" && range.fromBelow && range.end === null && Math.hypot(event.clientX - range.x, event.clientY - range.y) < 4) {
-      const pos = this.view.posAtCoords({ x: event.clientX, y: event.clientY }, false);
-      this.view.dispatch({ selection: import_state.EditorSelection.cursor(pos), userEvent: "select.pointer" });
+      const pos = this.caretBelowLastDivider(event.clientY) ?? this.view.posAtCoords({ x: event.clientX, y: event.clientY }, false);
+      this.view.dispatch({ selection: import_state4.EditorSelection.cursor(pos), userEvent: "select.pointer" });
     }
   };
   stopRange() {
@@ -12872,7 +13676,7 @@ var BlockDragView = class {
     if (range && this.view.dom.hasPointerCapture(range.pointer)) this.view.dom.releasePointerCapture(range.pointer);
   }
   clearBlockOnPointer = (event) => {
-    if (this.menu || this.controls.contains(event.target) || !this.view.state.field(selectedBlock)) return;
+    if (this.menu || this.controls.contains(event.target) || event.target?.closest?.(".naitflow-divider-selected") || !this.view.state.field(selectedBlock)) return;
     this.view.dispatch({ effects: selectBlock.of(null) });
   };
   clearBlockOnKey = (event) => {
@@ -12881,8 +13685,19 @@ var BlockDragView = class {
     }
   };
   onMarkerPointer = (event) => {
-    if (event.button !== 0 || event.shiftKey || !this.view.state.field(import_obsidian10.editorLivePreviewField, false) || !this.editable()) return;
+    if (event.button !== 0 || event.shiftKey || !this.view.state.field(import_obsidian13.editorLivePreviewField, false) || !this.editable()) return;
     const element = event.target;
+    const rule = element.closest?.(".naitflow-divider");
+    if (rule) {
+      const { state } = this.view;
+      const pos = this.view.posAtDOM(rule);
+      const block = this.getBlocks().find((block2) => block2.from <= pos && pos <= block2.to && dashDivider(state.doc, block2));
+      if (!block) return;
+      event.preventDefault();
+      this.view.focus();
+      this.view.dispatch({ effects: selectBlock.of([block]), userEvent: "select.pointer" });
+      return;
+    }
     const marker = element.closest?.(".cm-formatting-list-ul");
     const row = marker?.closest(".HyperMD-list-line:not(.HyperMD-task-line, .HyperMD-codeblock)");
     if (!row) return;
@@ -12891,7 +13706,7 @@ var BlockDragView = class {
     if (!prefix) return;
     event.preventDefault();
     this.view.focus();
-    this.view.dispatch({ selection: import_state.EditorSelection.cursor(line.from + prefix.length), userEvent: "select.pointer" });
+    this.view.dispatch({ selection: import_state4.EditorSelection.cursor(line.from + prefix.length), userEvent: "select.pointer" });
   };
   onAdd = (event) => {
     if (this.drag || this.current === null || !this.editable()) return;
@@ -12906,7 +13721,7 @@ var BlockDragView = class {
     this.view.focus();
     this.view.dispatch({
       changes: { from, insert: `${prefix}/${suffix}` },
-      selection: import_state.EditorSelection.cursor(from + prefix.length + 1),
+      selection: import_state4.EditorSelection.cursor(from + prefix.length + 1),
       userEvent: "input.type",
       scrollIntoView: true
     });
@@ -13001,10 +13816,21 @@ var BlockDragView = class {
     if (event.key === "Escape") {
       event.preventDefault();
       event.stopPropagation();
+      const source2 = this.drag && this.getBlocks()[this.drag.source];
       this.stopDrag();
+      if (source2 && inMarkdownPreview2(this.view.state) && dashDivider(this.view.state.doc, source2)) {
+        this.view.dispatch({ effects: selectBlock.of(null) });
+      }
     }
   };
   onHandleKey = (event) => {
+    const selection = this.view.state.field(selectedBlock);
+    if (event.key === "Escape" && selection?.length === 1 && inMarkdownPreview2(this.view.state) && dashDivider(this.view.state.doc, selection[0])) {
+      event.preventDefault();
+      this.view.focus();
+      this.view.dispatch({ effects: selectBlock.of(null) });
+      return;
+    }
     if (this.current === null || !this.editable()) return;
     if (event.altKey && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
       event.preventDefault();
@@ -13019,9 +13845,9 @@ var BlockDragView = class {
     const block = blocks[index];
     if (!block) return;
     this.menu?.hide();
-    this.view.dispatch({ selection: import_state.EditorSelection.cursor(this.view.state.selection.main.head), effects: selectBlock.of([block]) });
+    this.view.dispatch({ selection: import_state4.EditorSelection.cursor(this.view.state.selection.main.head), effects: selectBlock.of([block]) });
     const doc = this.view.state.doc;
-    const menu = this.menu = new import_obsidian10.Menu().setUseNativeMenu(false);
+    const menu = this.menu = new import_obsidian13.Menu().setUseNativeMenu(false);
     menu.addItem((item) => item.setTitle(t("blockCopy")).setIcon("copy").onClick(() => {
       void this.copyBlock(doc.sliceString(block.from, block.to));
     }));
@@ -13040,13 +13866,27 @@ var BlockDragView = class {
     try {
       await this.win.navigator.clipboard.writeText(text);
     } catch {
-      new import_obsidian10.Notice(t("blockCopyFailed"));
+      new import_obsidian13.Notice(t("blockCopyFailed"));
     }
   }
   move(source2, boundary) {
-    const change = moveMarkdownBlock(this.view.state.doc.toString(), this.getBlocks(), source2, boundary);
+    const { state } = this.view;
+    const blocks = this.getBlocks();
+    const change = moveMarkdownBlock(state.doc.toString(), blocks, source2, boundary);
     if (!change) return;
-    this.view.dispatch({ changes: { from: change.from, to: change.to, insert: change.insert }, selection: import_state.EditorSelection.cursor(change.selection), userEvent: "move.drop", scrollIntoView: true });
+    const moved = blocks[source2];
+    const preview = inMarkdownPreview2(state);
+    const prefix = preview && change.from === 0 && /^ {0,3}---[ \t]*\n/.test(change.insert) ? "\n" : "";
+    const suffix = preview && change.to === state.doc.length && /(?:^|\n) {0,3}---[ \t]*$/.test(change.insert) ? "\n" : "";
+    const from = change.selection + prefix.length;
+    const rule = preview && dashDivider(state.doc, moved);
+    this.view.dispatch({
+      changes: { from: change.from, to: change.to, insert: prefix + change.insert + suffix },
+      selection: import_state4.EditorSelection.cursor(rule ? Math.max(0, from - 1) : from),
+      effects: rule ? selectBlock.of([{ ...moved, from, to: from + moved.to - moved.from }]) : [],
+      userEvent: "move.drop",
+      scrollIntoView: true
+    });
     this.view.focus();
   }
   stopDrag() {
@@ -13069,6 +13909,7 @@ var BlockDragView = class {
     this.menu?.hide();
     this.stopDrag();
     this.stopRange();
+    this.win.cancelAnimationFrame(this.controlsFrame);
     this.document.removeEventListener("pointerdown", this.clearBlockOnPointer, true);
     this.view.dom.removeEventListener("pointermove", this.onHover);
     this.view.dom.removeEventListener("pointerdown", this.onRangeStart, true);
@@ -13089,17 +13930,26 @@ var BlockDragView = class {
     this.indicator.remove();
   }
 };
-var textSelectionClass = import_view.EditorView.editorAttributes.of(
+var textSelectionClass = import_view4.EditorView.editorAttributes.of(
   (view) => view.state.selection.ranges.some((range) => !range.empty) ? { class: "naitflow-text-selected" } : null
 );
-var blockDragExtension = [selectedBlock, textSelectionClass, import_view.ViewPlugin.fromClass(BlockDragView, {
-  decorations: (view) => view.blockSpacing
-})];
+var blockDragExtension = [
+  selectedBlock,
+  dividerBlocks,
+  dividerDecorations,
+  keepCaretOffDivider,
+  import_view4.EditorView.atomicRanges.of((view) => view.state.field(dividerBlocks).atoms),
+  import_state4.Prec.highest(import_view4.keymap.of([{ key: "Backspace", run: backspaceBelowDivider }])),
+  textSelectionClass,
+  import_view4.ViewPlugin.fromClass(BlockDragView, {
+    decorations: (view) => view.blockSpacing
+  })
+];
 
 // src/selection-toolbar.ts
-var import_state2 = require("@codemirror/state");
-var import_view2 = require("@codemirror/view");
-var import_obsidian11 = require("obsidian");
+var import_state5 = require("@codemirror/state");
+var import_view5 = require("@codemirror/view");
+var import_obsidian14 = require("obsidian");
 var formats = [
   { label: "selectionBold", icon: "bold", marker: "**" },
   { label: "selectionItalic", icon: "italic", marker: "_" },
@@ -13169,8 +14019,8 @@ var SelectionToolbar = class {
     button.type = "button";
     button.className = "clickable-icon";
     button.setAttribute("aria-label", t(label));
-    (0, import_obsidian11.setIcon)(button, icon);
-    (0, import_obsidian11.setTooltip)(button, t(label));
+    (0, import_obsidian14.setIcon)(button, icon);
+    (0, import_obsidian14.setTooltip)(button, t(label));
     button.addEventListener("click", action, { signal: this.events.signal });
     this.toolbar.append(button);
     return button;
@@ -13210,7 +14060,7 @@ var SelectionToolbar = class {
   get context() {
     const { state } = this.view;
     const { from, to } = state.selection.main;
-    if (state.readOnly || !state.facet(import_view2.EditorView.editable) || state.selection.ranges.length !== 1 || from === to || state.field(import_obsidian11.editorInfoField, false)?.file?.extension.toLowerCase() !== "md") return null;
+    if (state.readOnly || !state.facet(import_view5.EditorView.editable) || state.selection.ranges.length !== 1 || from === to || state.field(import_obsidian14.editorInfoField, false)?.file?.extension.toLowerCase() !== "md") return null;
     const selection = state.sliceDoc(from, to);
     const value = selection.trim();
     if (!value) return null;
@@ -13273,7 +14123,7 @@ var SelectionToolbar = class {
     const line = context && this.getLineType(context.from);
     if (!line || !context || this.typeButton.disabled) return;
     const { doc, selection } = this.view.state;
-    const menu = this.menu = new import_obsidian11.Menu().setUseNativeMenu(false);
+    const menu = this.menu = new import_obsidian14.Menu().setUseNativeMenu(false);
     this.typeButton.setAttribute("aria-expanded", "true");
     for (const option of blockTypes) menu.addItem((item) => item.setTitle(t(option.label)).setIcon(option.icon).setChecked(line.type === option).onClick(() => {
       if (this.view.state.doc !== doc || !this.view.state.selection.eq(selection) || !this.context) return;
@@ -13333,7 +14183,7 @@ var SelectionToolbar = class {
     this.replace(context.from, context.to, `[${label}]()`, cursor, cursor);
   }
   replace(from, to, insert, anchor, head) {
-    this.view.dispatch({ changes: { from, to, insert }, selection: import_state2.EditorSelection.range(from + anchor, from + head), userEvent: "input.format" });
+    this.view.dispatch({ changes: { from, to, insert }, selection: import_state5.EditorSelection.range(from + anchor, from + head), userEvent: "input.format" });
     this.view.focus();
   }
   hide() {
@@ -13347,15 +14197,15 @@ var SelectionToolbar = class {
     this.toolbar.remove();
   }
 };
-var selectionToolbarExtension = import_obsidian11.Platform.isMobile ? [] : import_view2.ViewPlugin.fromClass(SelectionToolbar);
+var selectionToolbarExtension = import_obsidian14.Platform.isMobile ? [] : import_view5.ViewPlugin.fromClass(SelectionToolbar);
 
 // src/subpage-link-hover.ts
-var import_state3 = require("@codemirror/state");
-var import_view3 = require("@codemirror/view");
-var import_obsidian13 = require("obsidian");
+var import_state6 = require("@codemirror/state");
+var import_view6 = require("@codemirror/view");
+var import_obsidian16 = require("obsidian");
 
 // src/subpage-preview.ts
-var import_obsidian12 = require("obsidian");
+var import_obsidian15 = require("obsidian");
 var subpageTargetAttribute = "data-naitflow-subpage-target";
 var rowSelector = `[${subpageTargetAttribute}]`;
 function rowAt(target) {
@@ -13363,7 +14213,7 @@ function rowAt(target) {
   return node?.closest?.(rowSelector) ?? null;
 }
 function excerpt(markdown) {
-  const start = (0, import_obsidian12.getFrontMatterInfo)(markdown).contentStart;
+  const start = (0, import_obsidian15.getFrontMatterInfo)(markdown).contentStart;
   return markdown.slice(start, start + 2600).replace(/!\[\[[^\]\n]+\]\]|!\[[^\]\n]*\]\([^\n)]*\)/g, "").replace(/^\s*\r?\n/gm, "\n").replace(/^ {0,3}(?:#{1,6}|>|[-*+]|\d+\.)[ \t]+/gm, "").replace(/\[\[([^\]\n|]+)(?:\|([^\]\n]*))?\]\]/g, (_match, path, alias) => alias || path.split("/").pop() || "").replace(/\[([^\]\n]+)\]\([^\n)]*\)/g, "$1").replace(/\*\*|__|`|~~/g, "").trim().slice(0, 420);
 }
 function breadcrumb(file) {
@@ -13486,7 +14336,7 @@ function createSubpagePreviews(plugin) {
     previews.clear();
   });
   return (doc, create = true) => {
-    if (disposed || import_obsidian12.Platform.isMobile || !doc.defaultView) return;
+    if (disposed || import_obsidian15.Platform.isMobile || !doc.defaultView) return;
     let preview = previews.get(doc);
     if (!preview && create) {
       preview = new SubpagePreview(plugin.app, doc, doc.defaultView);
@@ -13498,10 +14348,12 @@ function createSubpagePreviews(plugin) {
 
 // src/subpage-link-hover.ts
 var rowClass = "naitflow-subpage-link-row";
-var spacer = import_view3.Decoration.line({ class: "naitflow-subpage-link-spacer" });
-var refreshTargets = import_state3.StateEffect.define();
-function findSubpage(app, link2, source2, encoded = false) {
-  let { path, subpath } = (0, import_obsidian13.parseLinktext)(link2);
+var spacer = import_view6.Decoration.line({ class: "naitflow-subpage-link-spacer" });
+var refreshTargets = import_state6.StateEffect.define();
+var movingSubpageLinks = /* @__PURE__ */ new WeakMap();
+var refreshSubpageEditors = /* @__PURE__ */ new WeakMap();
+function resolvePageLink(app, link2, source2, encoded) {
+  let { path, subpath } = (0, import_obsidian16.parseLinktext)(link2);
   if (!path || subpath || /^[a-z][a-z\d+.-]*:/i.test(path)) return;
   if (encoded) {
     try {
@@ -13512,6 +14364,13 @@ function findSubpage(app, link2, source2, encoded = false) {
   }
   const target = app.metadataCache.getFirstLinkpathDest(path, source2);
   if (!target || target.extension !== "md" || target.path === source2) return;
+  return target;
+}
+function findSubpage(app, link2, source2, encoded = false) {
+  const target = resolvePageLink(app, link2, source2, encoded);
+  const moving = movingSubpageLinks.get(app);
+  if (moving?.parent.path === source2 && (target === moving.child || link2 === moving.target)) return moving.child;
+  if (!target) return;
   if (target.parent?.path === pageFolderPath(source2)) return target;
   if (target.parent && app.vault.getFileByPath(`${target.parent.path}.md`)) return;
   const parent = readPageMeta(app, target).parent;
@@ -13528,11 +14387,11 @@ function openSubpage(app, event, target, source2) {
   if (event.type === "auxclick" && event.button !== 1) return;
   event.preventDefault();
   event.stopPropagation();
-  const newLeaf = import_obsidian13.Keymap.isModEvent(event) || event.button === 1;
+  const newLeaf = import_obsidian16.Keymap.isModEvent(event) || event.button === 1;
   if (target.path.includes("#")) void app.workspace.getLeaf(newLeaf).openFile(target);
   else void app.workspace.openLinkText(target.path, source2, newLeaf);
 }
-var SubpageLink = class extends import_view3.WidgetType {
+var SubpageLink = class extends import_view6.WidgetType {
   constructor(app, target, source2, icon) {
     super();
     this.app = app;
@@ -13563,10 +14422,10 @@ function standaloneLinks(doc) {
     let from = block.from;
     for (const line of doc.slice(block.from, block.to).split("\n")) {
       const text = line.trim();
-      const wiki = /^\[\[([^\]\n|]+)(?:\|[^\]\n]*)?\]\]$/.exec(text)?.[1];
-      const markdown = /^\[[^\]\n]*\]\((?:<([^<>\n]+)>|([^\s()]+))\)$/.exec(text);
-      const target = wiki ?? markdown?.[1] ?? markdown?.[2];
-      if (target) links.set(from, { target, encoded: !wiki });
+      const wiki = /^\[\[([^\]\n|]+)(?:\|([^\]\n]*))?\]\]$/.exec(text);
+      const markdown = /^\[((?:\\.|[^\]\\\n])*)\]\((?:<([^<>\n]+)>|([^\s()]+))\)$/.exec(text);
+      const target = wiki?.[1] ?? markdown?.[2] ?? markdown?.[3];
+      if (target) links.set(from, { target, encoded: !wiki, label: wiki?.[2] ?? markdown?.[1] });
       from += line.length + 1;
     }
   }
@@ -13584,6 +14443,54 @@ async function addSubpageLink(app, parent, child) {
     const separator = !content || content.endsWith(newline + newline) ? "" : content.endsWith(newline) ? newline : newline + newline;
     return content + separator + markdown + newline;
   });
+}
+async function prepareSubpageLinkRemoval(app, parent, child) {
+  const isDefaultLabel = (label) => label === void 0 || label.trim().replace(/\\([\\\[\]])/g, "$1") === child.basename;
+  const source2 = await app.vault.read(parent);
+  const original = [...standaloneLinks(source2)].find(([, link2]) => isDefaultLabel(link2.label) && resolvePageLink(app, link2.target, parent.path, link2.encoded) === child);
+  if (!original) return;
+  const lineEnd = (content, from) => {
+    const end = content.indexOf("\n", from);
+    return end < 0 ? content.length : end + 1;
+  };
+  const originalLine = source2.slice(original[0], lineEnd(source2, original[0])).trim();
+  const moving = { parent, child, target: original[1].target };
+  movingSubpageLinks.set(app, moving);
+  let removed;
+  return {
+    async remove() {
+      await app.vault.process(parent, (content) => {
+        const candidates = [...standaloneLinks(content)].filter(([, link2]) => isDefaultLabel(link2.label));
+        const match = candidates.find(([from2]) => content.slice(from2, lineEnd(content, from2)).trim() === originalLine) ?? candidates.find(([, link2]) => resolvePageLink(app, link2.target, parent.path, link2.encoded) === child);
+        if (!match) return content;
+        const [from] = match;
+        const before = content.slice(0, from);
+        let after = content.slice(lineEnd(content, from));
+        if (!before || /\r?\n[ \t]*\r?\n$/.test(before)) after = after.replace(/^[ \t]*\r?\n/, "");
+        const updated = before + after;
+        removed = { before: content, after: updated, line: content.slice(from, lineEnd(content, from)).trim() };
+        return updated;
+      });
+    },
+    async restore() {
+      if (!removed) return;
+      const { before, after, line } = removed;
+      await app.vault.process(parent, (content) => {
+        if (content === after) return before;
+        for (const [from, link2] of standaloneLinks(content)) {
+          if (content.slice(from, lineEnd(content, from)).trim() === line || isDefaultLabel(link2.label) && resolvePageLink(app, link2.target, parent.path, link2.encoded) === child) return content;
+        }
+        const newline = content.includes("\r\n") ? "\r\n" : "\n";
+        const separator = !content || content.endsWith(newline + newline) ? "" : content.endsWith(newline) ? newline : newline + newline;
+        return content + separator + line + newline;
+      });
+    },
+    release() {
+      if (movingSubpageLinks.get(app) !== moving) return;
+      movingSubpageLinks.delete(app);
+      refreshSubpageEditors.get(app)?.();
+    }
+  };
 }
 function readingPageLinks(paragraph) {
   const links = [];
@@ -13616,10 +14523,10 @@ function registerSubpageLinkHover(plugin) {
     const link2 = linksFor(state.doc).get(from);
     return link2 && findSubpage(app, link2.target, source2, link2.encoded);
   };
-  const moveCaret = import_state3.EditorState.transactionFilter.of((tr) => {
+  const moveCaret = import_state6.EditorState.transactionFilter.of((tr) => {
     const { startState } = tr;
-    const source2 = startState.field(import_obsidian13.editorInfoField, false)?.file?.path;
-    if (!source2 || !startState.field(import_obsidian13.editorLivePreviewField, false)) return tr;
+    const source2 = startState.field(import_obsidian16.editorInfoField, false)?.file?.path;
+    if (!source2 || !startState.field(import_obsidian16.editorLivePreviewField, false)) return tr;
     const { doc } = startState;
     if (tr.docChanged || !tr.selection || !tr.isUserEvent("select") || tr.selection.ranges.length !== 1 || !tr.selection.main.empty) return tr;
     const cursor = tr.selection.main.head;
@@ -13636,13 +14543,13 @@ function registerSubpageLinkHover(plugin) {
     }
     return tr;
   });
-  const linkWidgets = import_view3.ViewPlugin.fromClass(class {
+  const linkWidgets = import_view6.ViewPlugin.fromClass(class {
     constructor(view) {
       this.view = view;
       editors.add(view);
       this.refresh(view);
     }
-    decorations = import_view3.Decoration.none;
+    decorations = import_view6.Decoration.none;
     hideCaret = false;
     source;
     destroy() {
@@ -13650,8 +14557,8 @@ function registerSubpageLinkHover(plugin) {
       previewFor(this.view.dom.ownerDocument, false)?.dismissWithin(this.view.dom);
     }
     update(update) {
-      const source2 = update.state.field(import_obsidian13.editorInfoField, false)?.file?.path;
-      const modeChanged = update.startState.field(import_obsidian13.editorLivePreviewField, false) !== update.state.field(import_obsidian13.editorLivePreviewField, false);
+      const source2 = update.state.field(import_obsidian16.editorInfoField, false)?.file?.path;
+      const modeChanged = update.startState.field(import_obsidian16.editorLivePreviewField, false) !== update.state.field(import_obsidian16.editorLivePreviewField, false);
       const targetsChanged = update.transactions.some((tr) => tr.effects.some((effect) => effect.is(refreshTargets)));
       if (update.docChanged || update.viewportChanged || source2 !== this.source || modeChanged || targetsChanged) {
         previewFor(update.view.dom.ownerDocument, false)?.dismissWithin(update.view.dom);
@@ -13661,10 +14568,10 @@ function registerSubpageLinkHover(plugin) {
       }
     }
     refresh(view) {
-      this.source = view.state.field(import_obsidian13.editorInfoField, false)?.file?.path;
+      this.source = view.state.field(import_obsidian16.editorInfoField, false)?.file?.path;
       const source2 = this.source;
-      if (!source2 || !view.state.field(import_obsidian13.editorLivePreviewField, false)) {
-        this.decorations = import_view3.Decoration.none;
+      if (!source2 || !view.state.field(import_obsidian16.editorLivePreviewField, false)) {
+        this.decorations = import_view6.Decoration.none;
         this.hideCaret = false;
         return;
       }
@@ -13688,19 +14595,19 @@ function registerSubpageLinkHover(plugin) {
             decorations.push(spacer.range(gap.from));
           }
         }
-        decorations.push(import_view3.Decoration.line({ class: rowClass, attributes: { [subpageTargetAttribute]: target.path } }).range(line.from));
+        decorations.push(import_view6.Decoration.line({ class: rowClass, attributes: { [subpageTargetAttribute]: target.path } }).range(line.from));
         const widget = new SubpageLink(app, target, source2, readPageMeta(app, target).icon);
-        decorations.push(import_view3.Decoration.replace({ widget }).range(line.from, line.to));
+        decorations.push(import_view6.Decoration.replace({ widget }).range(line.from, line.to));
         previous = line.number;
       }
-      return import_view3.Decoration.set(decorations, true);
+      return import_view6.Decoration.set(decorations, true);
     }
   }, {
     decorations: (view) => view.decorations,
     provide: (extension2) => [
-      import_view3.EditorView.atomicRanges.of((view) => view.plugin(extension2)?.decorations ?? import_view3.Decoration.none),
-      import_view3.EditorView.editorAttributes.of((view) => view.plugin(extension2)?.hideCaret ? { class: "naitflow-subpage-caret-hidden" } : null),
-      import_view3.EditorView.inputHandler.of((view, from, to) => from === to && view.plugin(extension2)?.hideCaret === true)
+      import_view6.EditorView.atomicRanges.of((view) => view.plugin(extension2)?.decorations ?? import_view6.Decoration.none),
+      import_view6.EditorView.editorAttributes.of((view) => view.plugin(extension2)?.hideCaret ? { class: "naitflow-subpage-caret-hidden" } : null),
+      import_view6.EditorView.inputHandler.of((view, from, to) => from === to && view.plugin(extension2)?.hideCaret === true)
     ]
   });
   plugin.registerEditorExtension([linkWidgets, moveCaret]);
@@ -13726,6 +14633,7 @@ function registerSubpageLinkHover(plugin) {
       if (!disposed) for (const editor of editors) editor.dispatch({ effects: refreshTargets.of(null) });
     });
   };
+  refreshSubpageEditors.set(app, refreshEditors);
   plugin.registerEvent(app.metadataCache.on("resolved", refreshEditors));
   plugin.registerEvent(app.vault.on("rename", (file) => {
     refreshEditors();
@@ -13745,7 +14653,7 @@ function registerSubpageLinkHover(plugin) {
       if (targets.some((target) => !target)) continue;
       const grouped = links.length > 1;
       if (grouped) paragraph.classList.add("naitflow-subpage-link-group");
-      const child = new import_obsidian13.MarkdownRenderChild(paragraph);
+      const child = new import_obsidian16.MarkdownRenderChild(paragraph);
       for (const [index, link2] of links.entries()) {
         const target = targets[index];
         const row = grouped ? link2 : paragraph;
@@ -13775,15 +14683,17 @@ function registerSubpageLinkHover(plugin) {
   });
   plugin.register(() => {
     disposed = true;
+    refreshSubpageEditors.delete(app);
+    movingSubpageLinks.delete(app);
     for (const [row, entry] of readingRows) cleanRow(row, entry.restore);
   });
 }
 
 // src/page-tree.ts
-var import_obsidian15 = require("obsidian");
+var import_obsidian18 = require("obsidian");
 
 // src/trash-modal.ts
-var import_obsidian14 = require("obsidian");
+var import_obsidian17 = require("obsidian");
 function parentPath(path) {
   const index = path.lastIndexOf("/");
   return index === -1 ? "" : path.slice(0, index);
@@ -13860,7 +14770,7 @@ var NaitFlowTrashPopover = class {
     content.empty();
     const searchWrap = content.createDiv("naitflow-search-wrap naitflow-move-search-wrap");
     const searchIcon = searchWrap.createSpan("naitflow-search-icon");
-    (0, import_obsidian14.setIcon)(searchIcon, "search");
+    (0, import_obsidian17.setIcon)(searchIcon, "search");
     const search = searchWrap.createEl("input", { cls: "naitflow-search", attr: { type: "search", placeholder: t("trashSearch"), "aria-label": t("trashSearch") } });
     search.value = this.query;
     search.oninput = () => {
@@ -13898,16 +14808,16 @@ var NaitFlowTrashPopover = class {
     details.createDiv({ cls: "naitflow-trash-path", text: parentPath(record.originalFilePath) || "/" });
     row.createDiv({ cls: "naitflow-trash-date", text: formatDeletedAt(record.deletedAt) });
     const restore = row.createEl("button", { cls: "naitflow-trash-action", attr: { type: "button", "aria-label": t("trashRestore") } });
-    (0, import_obsidian14.setIcon)(restore, "undo-2");
+    (0, import_obsidian17.setIcon)(restore, "undo-2");
     restore.onclick = () => void this.restore(record);
     const remove = row.createEl("button", { cls: "naitflow-trash-action naitflow-trash-action--danger", attr: { type: "button", "aria-label": t("trashDeleteForever") } });
-    (0, import_obsidian14.setIcon)(remove, "trash-2");
+    (0, import_obsidian17.setIcon)(remove, "trash-2");
     remove.onclick = () => new ConfirmTrashActionModal(this.app, t("trashDeleteForeverTitle", { title: record.title }), () => void this.deleteForever(record)).open();
   }
   async restore(record) {
     const adapter = this.app.vault.adapter;
     if (await adapter.exists(record.originalFilePath) || record.originalFolderPath && await adapter.exists(record.originalFolderPath)) {
-      new import_obsidian14.Notice(t("trashRestoreExists"));
+      new import_obsidian17.Notice(t("trashRestoreExists"));
       return;
     }
     try {
@@ -13923,7 +14833,7 @@ var NaitFlowTrashPopover = class {
       await this.reload();
     } catch (error) {
       console.error("NaitFlow: failed to restore page", error);
-      new import_obsidian14.Notice(t("trashRestoreFailed", { error: String(error) }));
+      new import_obsidian17.Notice(t("trashRestoreFailed", { error: String(error) }));
     }
   }
   async deleteForever(record) {
@@ -13936,7 +14846,7 @@ var NaitFlowTrashPopover = class {
       await this.reload();
     } catch (error) {
       console.error("NaitFlow: failed to permanently delete page", error);
-      new import_obsidian14.Notice(t("trashDeleteFailed", { error: String(error) }));
+      new import_obsidian17.Notice(t("trashDeleteFailed", { error: String(error) }));
     }
   }
   async clearAll() {
@@ -13949,11 +14859,11 @@ var NaitFlowTrashPopover = class {
       await this.reload();
     } catch (error) {
       console.error("NaitFlow: failed to clear trash", error);
-      new import_obsidian14.Notice(t("trashDeleteFailed", { error: String(error) }));
+      new import_obsidian17.Notice(t("trashDeleteFailed", { error: String(error) }));
     }
   }
 };
-var ConfirmTrashActionModal = class extends import_obsidian14.Modal {
+var ConfirmTrashActionModal = class extends import_obsidian17.Modal {
   constructor(app, title, onConfirm) {
     super(app);
     this.title = title;
@@ -13975,6 +14885,7 @@ var ConfirmTrashActionModal = class extends import_obsidian14.Modal {
 
 // src/page-tree.ts
 var VIEW_TYPE_NAITFLOW = "naitflow-pages";
+var TRASH_CACHE_ROOT = ".naitflow_trash";
 function buildPageTree(app, order = []) {
   const files = app.vault.getMarkdownFiles();
   const byPath = new Map(files.map((file) => [file.path, { file, children: [] }]));
@@ -14018,7 +14929,7 @@ function buildPageTree(app, order = []) {
 function getFolderPage(app, folder, nodes) {
   if (!folder?.path) return void 0;
   const parentFile = app.vault.getAbstractFileByPath(`${folder.path}.md`);
-  return parentFile instanceof import_obsidian15.TFile ? nodes.get(parentFile.path) : void 0;
+  return parentFile instanceof import_obsidian18.TFile ? nodes.get(parentFile.path) : void 0;
 }
 function getLegacyParent(app, file, nodes) {
   const parentRef = readPageMeta(app, file).parent;
@@ -14026,7 +14937,7 @@ function getLegacyParent(app, file, nodes) {
   const parentFile = app.metadataCache.getFirstLinkpathDest(parentRef, file.path);
   return parentFile ? nodes.get(parentFile.path) : void 0;
 }
-var NaitFlowTreeView = class extends import_obsidian15.ItemView {
+var NaitFlowTreeView = class extends import_obsidian18.ItemView {
   constructor(leaf, plugin) {
     super(leaf);
     this.plugin = plugin;
@@ -14060,6 +14971,7 @@ var NaitFlowTreeView = class extends import_obsidian15.ItemView {
     this.containerEl.removeClass("naitflow-tree-host");
   }
   render() {
+    if (this.plugin.treeRefreshDeferred) return;
     if (this.draggedPage) {
       this.renderAfterDrag = true;
       return;
@@ -14070,7 +14982,7 @@ var NaitFlowTreeView = class extends import_obsidian15.ItemView {
     const header = root.createDiv("naitflow-tree-header");
     header.createEl("strong", { text: t("pages") });
     const add = header.createEl("button", { attr: { "aria-label": t("newPage") } });
-    (0, import_obsidian15.setIcon)(add, "plus");
+    (0, import_obsidian18.setIcon)(add, "plus");
     add.onclick = () => void this.createPage();
     const nodes = buildPageTree(this.app, this.plugin.settings.pageOrder);
     const list = root.createDiv("naitflow-tree-list");
@@ -14085,11 +14997,14 @@ var NaitFlowTreeView = class extends import_obsidian15.ItemView {
     const footer = this.containerEl.createDiv("naitflow-tree-footer");
     const trash = footer.createEl("button", { cls: "naitflow-tree-trash" });
     const icon = trash.createSpan("naitflow-tree-trash-icon");
-    (0, import_obsidian15.setIcon)(icon, "trash-2");
+    (0, import_obsidian18.setIcon)(icon, "trash-2");
     trash.createSpan({ cls: "naitflow-tree-trash-label", text: t("trash") });
     trash.onclick = (event) => {
       this.containerEl.addClass("naitflow-trash-open");
       new NaitFlowTrashPopover(this.app, this.plugin, () => this.containerEl.removeClass("naitflow-trash-open")).open(event);
+      void this.ensureTrashCacheFolder(TRASH_CACHE_ROOT).catch((error) => {
+        console.error("NaitFlow: failed to create trash folder", error);
+      });
     };
     this.treeFooter = footer;
   }
@@ -14114,7 +15029,7 @@ var NaitFlowTreeView = class extends import_obsidian15.ItemView {
     const visual = icon.createSpan("naitflow-tree-icon-visual");
     renderPageIcon(this.app, visual, readPageMeta(this.app, node.file).icon);
     const chevron = icon.createSpan("naitflow-tree-icon-chevron");
-    (0, import_obsidian15.setIcon)(chevron, isExpanded ? "chevron-down" : "chevron-right");
+    (0, import_obsidian18.setIcon)(chevron, isExpanded ? "chevron-down" : "chevron-right");
     icon.onclick = (event) => {
       event.stopPropagation();
       if (isExpanded) this.expanded.delete(node.file.path);
@@ -14126,15 +15041,15 @@ var NaitFlowTreeView = class extends import_obsidian15.ItemView {
     title.onclick = () => void this.app.workspace.getLeaf(false).openFile(node.file);
     this.bindPageDrag(row, title, node, siblings);
     const add = row.createEl("button", { cls: "naitflow-tree-add", attr: { "aria-label": t("nestedPage") } });
-    (0, import_obsidian15.setIcon)(add, "plus");
-    (0, import_obsidian15.setTooltip)(add, t("addSubpage"), { placement: "bottom", classes: ["naitflow-tree-action-tooltip"], gap: 6, delay: 800 });
+    (0, import_obsidian18.setIcon)(add, "plus");
+    (0, import_obsidian18.setTooltip)(add, t("addSubpage"), { placement: "bottom", classes: ["naitflow-tree-action-tooltip"], gap: 6, delay: 800 });
     add.onclick = (event) => {
       event.stopPropagation();
       void this.createPage(node.file);
     };
     const more = row.createEl("button", { cls: "naitflow-tree-more", attr: { "aria-label": t("pageMenu") } });
-    (0, import_obsidian15.setIcon)(more, "ellipsis");
-    (0, import_obsidian15.setTooltip)(more, t("pageMenu"), { placement: "bottom", classes: ["naitflow-tree-action-tooltip"], gap: 6, delay: 800 });
+    (0, import_obsidian18.setIcon)(more, "ellipsis");
+    (0, import_obsidian18.setTooltip)(more, t("pageMenu"), { placement: "bottom", classes: ["naitflow-tree-action-tooltip"], gap: 6, delay: 800 });
     more.onclick = (event) => {
       event.stopPropagation();
       this.openPageMenu(event, node.file);
@@ -14145,7 +15060,7 @@ var NaitFlowTreeView = class extends import_obsidian15.ItemView {
       for (const child of node.children) this.renderNode(children, child, node.children, depth + 1);
       const addChild = children.createEl("button", { cls: "naitflow-tree-add-child" });
       addChild.style.setProperty("--naitflow-depth", String(depth + 1));
-      (0, import_obsidian15.setIcon)(addChild, "plus");
+      (0, import_obsidian18.setIcon)(addChild, "plus");
       addChild.createSpan({ text: t("addSubpage") });
       addChild.onclick = () => void this.createPage(node.file);
     }
@@ -14232,14 +15147,14 @@ var NaitFlowTreeView = class extends import_obsidian15.ItemView {
       }
       if (position === "inside") this.expanded.add(target.file.path);
     } catch (error) {
-      new import_obsidian15.Notice(t("movePageFailed", { error: String(error) }));
+      new import_obsidian18.Notice(t("movePageFailed", { error: String(error) }));
       this.dropPending = false;
       return;
     }
     try {
       await this.plugin.savePageOrder(files);
     } catch {
-      new import_obsidian15.Notice(t("pageOrderSaveFailed"));
+      new import_obsidian18.Notice(t("pageOrderSaveFailed"));
     } finally {
       this.dropPending = false;
     }
@@ -14247,7 +15162,7 @@ var NaitFlowTreeView = class extends import_obsidian15.ItemView {
   async createPage(parent) {
     try {
       const rawFolder = parent ? pageFolderPath(parent.path) : "";
-      const folder = rawFolder === "/" ? "" : (0, import_obsidian15.normalizePath)(rawFolder);
+      const folder = rawFolder === "/" ? "" : (0, import_obsidian18.normalizePath)(rawFolder);
       if (folder) await this.app.vault.createFolder(folder).catch((error) => {
         if (!String(error).toLocaleLowerCase().includes("already exists")) throw error;
       });
@@ -14255,7 +15170,7 @@ var NaitFlowTreeView = class extends import_obsidian15.ItemView {
       let file = null;
       for (let index = 1; index < 1e4; index++) {
         const name = index === 1 ? t("untitled") : `${t("untitled")} ${index}`;
-        const path = (0, import_obsidian15.normalizePath)(`${prefix}${name}.md`);
+        const path = (0, import_obsidian18.normalizePath)(`${prefix}${name}.md`);
         if (this.app.vault.getAbstractFileByPath(path)) continue;
         try {
           file = await this.app.vault.create(path, "");
@@ -14271,13 +15186,13 @@ var NaitFlowTreeView = class extends import_obsidian15.ItemView {
       await this.app.workspace.getLeaf(false).openFile(file);
       this.render();
     } catch (error) {
-      new import_obsidian15.Notice(t("createPageFailed", { error: String(error) }));
+      new import_obsidian18.Notice(t("createPageFailed", { error: String(error) }));
     }
   }
   openPageMenu(event, file) {
     event.preventDefault();
     event.stopPropagation();
-    const menu = new import_obsidian15.Menu();
+    const menu = new import_obsidian18.Menu();
     menu.addItem((item) => item.setTitle(t("openInNewTab")).setIcon("file-plus").onClick(() => void this.openInLeaf(file, this.app.workspace.getLeaf("tab"))));
     menu.addItem((item) => item.setTitle(t("openInRightPane")).setIcon("panel-right").onClick(() => void this.openInLeaf(file, this.app.workspace.getLeaf("split", "vertical"))));
     menu.addItem((item) => item.setTitle(t("openInNewWindow")).setIcon("external-link").onClick(() => void this.openInLeaf(file, this.app.workspace.getLeaf("window"))));
@@ -14288,7 +15203,7 @@ var NaitFlowTreeView = class extends import_obsidian15.ItemView {
     menu.addItem((item) => item.setTitle(t("addBookmark")).setIcon("bookmark-plus").onClick(() => void this.addBookmark(file)));
     menu.addSeparator();
     menu.addItem((item) => item.setTitle(t("copyPath")).setIcon("clipboard-copy").onClick(() => void this.copyText(this.getAbsolutePath(file))));
-    if (import_obsidian15.Platform.isDesktopApp && this.app.vault.adapter instanceof import_obsidian15.FileSystemAdapter) {
+    if (import_obsidian18.Platform.isDesktopApp && this.app.vault.adapter instanceof import_obsidian18.FileSystemAdapter) {
       menu.addItem((item) => item.setTitle(t("showInExplorer")).setIcon("folder-open").onClick(() => this.showInExplorer(file)));
     }
     menu.addSeparator();
@@ -14308,21 +15223,21 @@ var NaitFlowTreeView = class extends import_obsidian15.ItemView {
     try {
       await leaf.openFile(file);
     } catch (error) {
-      new import_obsidian15.Notice(String(error));
+      new import_obsidian18.Notice(String(error));
     }
   }
   async copyText(value) {
     try {
       await navigator.clipboard.writeText(value);
-      new import_obsidian15.Notice(t("copied"));
+      new import_obsidian18.Notice(t("copied"));
     } catch (error) {
       console.error("NaitFlow: failed to copy to clipboard", error);
-      new import_obsidian15.Notice(t("copyFailed"));
+      new import_obsidian18.Notice(t("copyFailed"));
     }
   }
   getAbsolutePath(file) {
     const adapter = this.app.vault.adapter;
-    if (!(adapter instanceof import_obsidian15.FileSystemAdapter)) return file.path;
+    if (!(adapter instanceof import_obsidian18.FileSystemAdapter)) return file.path;
     const separator = adapter.getBasePath().includes("\\") ? "\\" : "/";
     return `${adapter.getBasePath()}${separator}${file.path.split("/").join(separator)}`;
   }
@@ -14333,7 +15248,7 @@ var NaitFlowTreeView = class extends import_obsidian15.ItemView {
       electron.shell.showItemInFolder(this.getAbsolutePath(file));
     } catch (error) {
       console.error("NaitFlow: failed to show file in Explorer", error);
-      new import_obsidian15.Notice(t("showInExplorerFailed"));
+      new import_obsidian18.Notice(t("showInExplorerFailed"));
     }
   }
   async duplicatePage(file) {
@@ -14343,23 +15258,23 @@ var NaitFlowTreeView = class extends import_obsidian15.ItemView {
     for (let index = 1; index < 1e4; index++) {
       const suffix = index === 1 ? t("copySuffix") : `${t("copySuffix")} ${index}`;
       const name = `${file.basename} ${suffix}`;
-      const candidate = (0, import_obsidian15.normalizePath)(parentPath2 ? `${parentPath2}/${name}.${file.extension}` : `${name}.${file.extension}`);
+      const candidate = (0, import_obsidian18.normalizePath)(parentPath2 ? `${parentPath2}/${name}.${file.extension}` : `${name}.${file.extension}`);
       if (!this.app.vault.getAbstractFileByPath(candidate) && !this.app.vault.getAbstractFileByPath(pageFolderPath(candidate))) {
         targetFilePath = candidate;
         break;
       }
     }
     if (!targetFilePath) {
-      new import_obsidian15.Notice(t("duplicatePageFailed", { error: t("noFreeFilename") }));
+      new import_obsidian18.Notice(t("duplicatePageFailed", { error: t("noFreeFilename") }));
       return;
     }
     try {
       await this.app.vault.copy(file, targetFilePath);
-      if (sourceFolder instanceof import_obsidian15.TFolder) await this.copyFolder(sourceFolder, pageFolderPath(targetFilePath));
+      if (sourceFolder instanceof import_obsidian18.TFolder) await this.copyFolder(sourceFolder, pageFolderPath(targetFilePath));
       const copy = this.app.vault.getAbstractFileByPath(targetFilePath);
-      if (copy instanceof import_obsidian15.TFile) await this.app.workspace.getLeaf(false).openFile(copy);
+      if (copy instanceof import_obsidian18.TFile) await this.app.workspace.getLeaf(false).openFile(copy);
     } catch (error) {
-      new import_obsidian15.Notice(t("duplicatePageFailed", { error: String(error) }));
+      new import_obsidian18.Notice(t("duplicatePageFailed", { error: String(error) }));
     }
   }
   async trashPage(file) {
@@ -14368,56 +15283,62 @@ var NaitFlowTreeView = class extends import_obsidian15.ItemView {
     const originalFolderPath = pageFolderPath(file.path);
     const folder = this.app.vault.getAbstractFileByPath(pageFolderPath(file.path));
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-    const cacheRootPath = (0, import_obsidian15.normalizePath)(`.naitflow-trash/${id}`);
-    const trashedFilePath = (0, import_obsidian15.normalizePath)(`${cacheRootPath}/page.md`);
-    const trashedFolderPath = folder instanceof import_obsidian15.TFolder ? (0, import_obsidian15.normalizePath)(`${cacheRootPath}/page`) : void 0;
+    const cacheRootPath = (0, import_obsidian18.normalizePath)(`${TRASH_CACHE_ROOT}/${id}`);
+    const trashedFilePath = (0, import_obsidian18.normalizePath)(`${cacheRootPath}/page.md`);
+    const trashedFolderPath = folder instanceof import_obsidian18.TFolder ? (0, import_obsidian18.normalizePath)(`${cacheRootPath}/page`) : void 0;
     try {
       await this.copyFileToTrashCache(file.path, trashedFilePath);
-      if (folder instanceof import_obsidian15.TFolder && trashedFolderPath) await this.copyFolderToTrashCache(folder, trashedFolderPath);
-      if (!await this.app.fileManager.promptForDeletion(file)) {
-        await this.removeTrashCache(cacheRootPath);
-        return;
-      }
-      await this.plugin.addTrashRecord({
-        id,
-        title,
-        icon: readPageMeta(this.app, file).icon,
-        originalFilePath,
-        originalFolderPath: folder instanceof import_obsidian15.TFolder ? originalFolderPath : void 0,
-        trashedFilePath,
-        trashedFolderPath,
-        cacheRootPath,
-        deletedAt: Date.now()
+      if (folder instanceof import_obsidian18.TFolder && trashedFolderPath) await this.copyFolderToTrashCache(folder, trashedFolderPath);
+      await this.plugin.withDeferredTreeRefresh(async () => {
+        if (!await this.app.fileManager.promptForDeletion(file)) {
+          await this.removeTrashCache(cacheRootPath);
+          return;
+        }
+        await this.plugin.addTrashRecord({
+          id,
+          title,
+          icon: readPageMeta(this.app, file).icon,
+          originalFilePath,
+          originalFolderPath: folder instanceof import_obsidian18.TFolder ? originalFolderPath : void 0,
+          trashedFilePath,
+          trashedFolderPath,
+          cacheRootPath,
+          deletedAt: Date.now()
+        });
+        if (folder instanceof import_obsidian18.TFolder && this.app.vault.getAbstractFileByPath(folder.path) === folder) {
+          await this.app.vault.delete(folder, true);
+        }
       });
-      if (folder instanceof import_obsidian15.TFolder && this.app.vault.getAbstractFileByPath(folder.path) === folder) {
-        await this.app.vault.delete(folder, true);
-      }
-      this.plugin.refreshUi();
     } catch (error) {
       console.error("NaitFlow: failed to move page to trash", error);
-      new import_obsidian15.Notice(t("deletePageFailed", { error: String(error) }));
+      new import_obsidian18.Notice(t("deletePageFailed", { error: String(error) }));
     }
   }
   async copyFileToTrashCache(sourcePath, targetPath) {
-    await this.ensureTrashCacheParent(targetPath);
+    await this.ensureTrashCacheFolder(targetPath.slice(0, targetPath.lastIndexOf("/")));
     await this.app.vault.adapter.writeBinary(targetPath, await this.app.vault.adapter.readBinary(sourcePath));
   }
   async copyFolderToTrashCache(source2, targetPath) {
     const adapter = this.app.vault.adapter;
     if (!await adapter.exists(targetPath)) await adapter.mkdir(targetPath);
     for (const child of source2.children) {
-      const target = (0, import_obsidian15.normalizePath)(`${targetPath}/${child.name}`);
-      if (child instanceof import_obsidian15.TFolder) await this.copyFolderToTrashCache(child, target);
+      const target = (0, import_obsidian18.normalizePath)(`${targetPath}/${child.name}`);
+      if (child instanceof import_obsidian18.TFolder) await this.copyFolderToTrashCache(child, target);
       else await this.copyFileToTrashCache(child.path, target);
     }
   }
-  async ensureTrashCacheParent(path) {
+  async ensureTrashCacheFolder(path) {
     const adapter = this.app.vault.adapter;
-    const parts = path.split("/").slice(0, -1);
+    const parts = path.split("/");
     let current = "";
     for (const part of parts) {
       current = current ? `${current}/${part}` : part;
-      if (!await adapter.exists(current)) await adapter.mkdir(current);
+      if (await adapter.exists(current)) continue;
+      try {
+        await adapter.mkdir(current);
+      } catch (error) {
+        if ((await adapter.stat(current))?.type !== "folder") throw error;
+      }
     }
   }
   async removeTrashCache(path) {
@@ -14427,8 +15348,8 @@ var NaitFlowTreeView = class extends import_obsidian15.ItemView {
   async copyFolder(source2, targetPath) {
     await ensureFolder(this.app, targetPath);
     for (const child of source2.children) {
-      const childTargetPath = (0, import_obsidian15.normalizePath)(`${targetPath}/${child.name}`);
-      if (child instanceof import_obsidian15.TFolder) await this.copyFolder(child, childTargetPath);
+      const childTargetPath = (0, import_obsidian18.normalizePath)(`${targetPath}/${child.name}`);
+      if (child instanceof import_obsidian18.TFolder) await this.copyFolder(child, childTargetPath);
       else await this.app.vault.copy(child, childTargetPath);
     }
   }
@@ -14436,11 +15357,11 @@ var NaitFlowTreeView = class extends import_obsidian15.ItemView {
     const commands = this.app.commands;
     const commandId = commands?.commands && "bookmarks:bookmark" in commands.commands ? "bookmarks:bookmark" : void 0;
     if (!commandId || !commands?.executeCommandById) {
-      new import_obsidian15.Notice(t("bookmarkUnavailable"));
+      new import_obsidian18.Notice(t("bookmarkUnavailable"));
       return;
     }
     if (this.app.workspace.getActiveFile()?.path !== file.path) await this.app.workspace.getLeaf(false).openFile(file);
-    if (!commands.executeCommandById(commandId)) new import_obsidian15.Notice(t("bookmarkUnavailable"));
+    if (!commands.executeCommandById(commandId)) new import_obsidian18.Notice(t("bookmarkUnavailable"));
   }
 };
 var RenamePagePopover = class {
@@ -14478,7 +15399,7 @@ var RenamePagePopover = class {
     const name = value.trim();
     if (!name) return;
     const parentPath2 = this.file.parent?.path ?? "";
-    const nextPath = (0, import_obsidian15.normalizePath)(parentPath2 ? `${parentPath2}/${name}.${this.file.extension}` : `${name}.${this.file.extension}`);
+    const nextPath = (0, import_obsidian18.normalizePath)(parentPath2 ? `${parentPath2}/${name}.${this.file.extension}` : `${name}.${this.file.extension}`);
     if (nextPath === this.file.path) {
       this.close();
       return;
@@ -14487,7 +15408,7 @@ var RenamePagePopover = class {
       await this.app.fileManager.renameFile(this.file, nextPath);
       this.close();
     } catch (error) {
-      new import_obsidian15.Notice(t("renamePageFailed", { error: String(error) }));
+      new import_obsidian18.Notice(t("renamePageFailed", { error: String(error) }));
     }
   }
   close() {
@@ -14513,7 +15434,7 @@ var MovePagePopover = class {
     popover.style.top = `${Math.max(12, Math.min(anchor.clientY, window.innerHeight - 454))}px`;
     const searchWrap = popover.createDiv("naitflow-search-wrap naitflow-move-search-wrap");
     const searchIcon = searchWrap.createSpan("naitflow-search-icon");
-    (0, import_obsidian15.setIcon)(searchIcon, "search");
+    (0, import_obsidian18.setIcon)(searchIcon, "search");
     const search = searchWrap.createEl("input", {
       cls: "naitflow-search",
       attr: { type: "search", placeholder: t("movePageSearch") }
@@ -14552,7 +15473,7 @@ var MovePagePopover = class {
       const expanded = forceExpanded || this.expanded.has(node.file.path);
       if (node.children.length) {
         const toggle = row.createEl("button", { cls: "naitflow-move-toggle", attr: { type: "button", "aria-expanded": String(expanded) } });
-        (0, import_obsidian15.setIcon)(toggle, expanded ? "chevron-down" : "chevron-right");
+        (0, import_obsidian18.setIcon)(toggle, expanded ? "chevron-down" : "chevron-right");
         toggle.onclick = (event) => {
           event.stopPropagation();
           if (this.expanded.has(node.file.path)) this.expanded.delete(node.file.path);
@@ -14587,7 +15508,7 @@ var MovePagePopover = class {
       await this.plugin.movePage(this.file, destination);
       this.close();
     } catch (error) {
-      new import_obsidian15.Notice(t("movePageFailed", { error: String(error) }));
+      new import_obsidian18.Notice(t("movePageFailed", { error: String(error) }));
     }
   }
   close() {
@@ -14599,13 +15520,13 @@ var MovePagePopover = class {
 };
 
 // src/settings.ts
-var import_obsidian20 = require("obsidian");
+var import_obsidian23 = require("obsidian");
 
 // src/notion-import-settings.ts
-var import_obsidian17 = require("obsidian");
+var import_obsidian20 = require("obsidian");
 
 // src/notion-api.ts
-var import_obsidian16 = require("obsidian");
+var import_obsidian19 = require("obsidian");
 function notionPageId(value) {
   const trimmed = value.trim();
   const direct = trimmed.match(/^[0-9a-f]{32}$/i) ?? trimmed.match(/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i);
@@ -14652,7 +15573,7 @@ var NotionReader = class {
       this.nextRequest = Date.now() + 350;
       let response;
       try {
-        response = await (0, import_obsidian16.requestUrl)({
+        response = await (0, import_obsidian19.requestUrl)({
           url: `https://api.notion.com/v1/${path}`,
           method: "GET",
           throw: false,
@@ -14707,7 +15628,7 @@ var NotionReader = class {
       if (!/^https:\/\//i.test(url)) throw new ImportDownloadError("url");
       let response;
       try {
-        response = await (0, import_obsidian16.requestUrl)({ url, method: "GET", throw: false });
+        response = await (0, import_obsidian19.requestUrl)({ url, method: "GET", throw: false });
       } catch {
         active(this.signal);
         if (attempt >= 2) throw new ImportDownloadError("network");
@@ -14994,7 +15915,7 @@ ${nested}`;
 var NotionImportSettings = class {
   constructor(plugin, parent) {
     this.plugin = plugin;
-    new import_obsidian17.Setting(parent).setName(t("notionImport")).setDesc(t("notionImportDesc")).addButton((button) => {
+    new import_obsidian20.Setting(parent).setName(t("notionImport")).setDesc(t("notionImportDesc")).addButton((button) => {
       button.setButtonText(t("importStart")).onClick(() => {
         if (this.modal || this.disposed) return;
         this.modal = new NotionImportModal(this.plugin, () => {
@@ -15013,19 +15934,22 @@ var NotionImportSettings = class {
     this.modal = void 0;
   }
 };
-var NotionImportModal = class extends import_obsidian17.Modal {
+var NotionImportModal = class extends import_obsidian20.Modal {
   constructor(plugin, closed) {
     super(plugin.app);
     this.plugin = plugin;
     this.closed = closed;
   }
+  backdrop;
   form;
   onOpen() {
+    this.backdrop = protectImportBackdrop(this);
     this.modalEl.addClass("naitflow-modal", "naitflow-notion-modal");
     this.setTitle(t("notionImport"));
     this.form = new NotionImportForm(this.plugin, this.contentEl);
   }
   onClose() {
+    this.backdrop?.abort();
     this.form?.dispose();
     this.form = void 0;
     this.contentEl.empty();
@@ -15036,30 +15960,89 @@ var NotionImportForm = class {
   constructor(plugin, parent) {
     this.plugin = plugin;
     const panel = parent.createDiv("naitflow-notion-panel");
-    const help = panel.createEl("p", { cls: "naitflow-notion-help", text: t("notionSetup") + " " });
-    help.createEl("a", {
+    const steps = panel.createEl("ol", { cls: "naitflow-notion-help naitflow-buildin-steps" });
+    const create = steps.createEl("li");
+    create.createEl("a", {
+      cls: "naitflow-buildin-step-title",
       text: t("notionCreateIntegration"),
-      href: "https://www.notion.so/developers",
+      href: "https://www.notion.so/developers/connections",
       attr: { target: "_blank", rel: "noopener noreferrer" }
     });
-    this.token = this.field(panel, t("notionToken"), "password", t("notionTokenHint"));
+    const checklist = create.createEl("ul", { cls: "naitflow-buildin-checklist" });
+    checklist.createEl("li", { text: t("notionNewConnection") });
+    const name = checklist.createEl("li").createDiv("naitflow-buildin-address");
+    name.createSpan({ text: t("notionConnectionName") });
+    name.createEl("code", { text: "NaitFlow" });
+    this.addCopyNameButton(name, "NaitFlow");
+    checklist.createEl("li", { text: t("notionConnectionAuth") });
+    checklist.createEl("li", { text: t("notionConnectionCreate") });
+    const configuration = steps.createEl("li");
+    configuration.createEl("strong", { cls: "naitflow-buildin-step-title", text: t("notionConfiguration") });
+    const capabilities = configuration.createEl("ul", { cls: "naitflow-buildin-checklist" });
+    capabilities.createEl("li", { text: t("notionConfigurationConnection") });
+    for (const [type, group, choice] of [
+      ["checkbox", "notionContentCapabilities", "notionReadContent"],
+      ["radio", "notionUserCapabilities", "notionNoUserInformation"]
+    ]) {
+      const permission = capabilities.createEl("li").createEl("label", { cls: "naitflow-buildin-permission" });
+      permission.createSpan({ text: t(group) });
+      const input = permission.createEl("input", { type });
+      input.checked = true;
+      input.disabled = true;
+      permission.createSpan({ text: t(choice) });
+    }
+    const source2 = steps.createEl("li");
+    source2.createEl("strong", { cls: "naitflow-buildin-step-title", text: t("notionPrepareSourceHint") });
+    const sourceExample = source2.createDiv("naitflow-buildin-address");
+    const importPageName = "NaitFlow Import";
+    sourceExample.createSpan({ text: t("notionPrepareSourceExample") });
+    sourceExample.createEl("code", { text: importPageName });
+    this.addCopyNameButton(sourceExample, importPageName);
+    const connect = steps.createEl("li");
+    connect.createEl("strong", { cls: "naitflow-buildin-step-title", text: t("notionConnectStep") });
+    connect.createDiv({ text: t("notionConnectHint") });
+    connect.createDiv({ text: t("notionConnectMenu") });
+    const importStep = steps.createEl("li");
+    importStep.createEl("strong", { cls: "naitflow-buildin-step-title", text: t("notionCheckStep") });
+    importStep.createDiv({ text: t("notionCheckHint") });
+    this.token = this.field(importStep, t("notionToken"), "password", t("notionTokenHint"));
+    this.token.setAttribute("aria-describedby", "naitflow-notion-token-help");
+    importStep.createDiv({
+      cls: "naitflow-notion-help",
+      text: t("notionTokenHelp"),
+      attr: { id: "naitflow-notion-token-help" }
+    });
     this.token.autocomplete = "off";
     this.token.spellcheck = false;
-    this.page = this.field(panel, t("notionSourcePage"), "text", "https://www.notion.so/\u2026");
-    this.destination = this.field(panel, t("importDestination"), "text", "_notion");
-    this.destination.value = "_notion";
-    for (const input of [this.token, this.page]) input.oninput = () => this.invalidate();
-    const actions = panel.createDiv("naitflow-notion-actions");
-    this.inspect = new import_obsidian17.ButtonComponent(actions).setButtonText(t("notionPreview")).onClick(() => void this.read());
-    this.start = new import_obsidian17.ButtonComponent(actions).setButtonText(t("importStart")).setCta().setDisabled(true).onClick(() => void this.run());
-    this.cancel = new import_obsidian17.ButtonComponent(actions).setButtonText(t("cancel")).setDisabled(true).onClick(() => this.clear());
-    this.status = panel.createDiv({ cls: "naitflow-notion-status", attr: { role: "status", "aria-live": "polite" } });
-    this.results = panel.createDiv("naitflow-notion-results");
-    this.transferReport = panel.createDiv("naitflow-notion-results");
-    const limitations = panel.createEl("details", { cls: "naitflow-notion-help" });
+    this.page = this.field(importStep, t("notionSourcePage"), "text", "https://www.notion.so/\u2026");
+    const defaultDestination = "_notion_api";
+    this.destination = this.field(importStep, t("importDestination"), "text", defaultDestination);
+    this.destination.value = defaultDestination;
+    for (const input of [this.token, this.page]) input.oninput = () => {
+      this.invalidate();
+      this.controls(false);
+    };
+    const actions = importStep.createDiv("naitflow-notion-actions");
+    this.start = new import_obsidian20.ButtonComponent(actions).setButtonText(t("importStart")).setCta().setDisabled(true).onClick(() => void this.run());
+    this.cancel = new import_obsidian20.ButtonComponent(actions).setButtonText(t("cancel")).setDisabled(true).onClick(() => this.clear());
+    this.retryHint = importStep.createDiv({
+      cls: "naitflow-notion-help naitflow-notion-retry-hint",
+      text: t("notionRetryAttachmentsHint"),
+      attr: { hidden: "" }
+    });
+    this.progressTrack = importStep.createDiv({
+      cls: "naitflow-import-progress-track naitflow-notion-progress-track",
+      attr: { hidden: "", "aria-hidden": "true" }
+    });
+    this.progressBar = this.progressTrack.createDiv("naitflow-import-progress-bar");
+    this.status = importStep.createDiv({ cls: "naitflow-notion-status", attr: { role: "status", "aria-live": "polite" } });
+    this.transferReport = importStep.createDiv("naitflow-notion-results naitflow-notion-transfer-report");
+    const limitations = importStep.createEl("details", { cls: "naitflow-notion-help naitflow-notion-import-scope" });
     limitations.createEl("summary", { text: t("notionLimitations") });
-    limitations.createEl("p", { text: t("notionScope") });
-    this.token.focus();
+    const scope = limitations.createEl("ul", { cls: "naitflow-buildin-checklist" });
+    for (const key of ["notionScope", "notionScopeExcluded"]) {
+      scope.createEl("li", { text: t(key) });
+    }
   }
   controller;
   preview;
@@ -15068,17 +16051,48 @@ var NotionImportForm = class {
   token;
   page;
   destination;
-  inspect;
   start;
   cancel;
+  retryHint;
   status;
-  results;
+  progressTrack;
+  progressBar;
   transferReport;
   dispose() {
     this.disposed = true;
     this.clear();
     this.token.oninput = null;
     this.page.oninput = null;
+  }
+  addCopyNameButton(row, value) {
+    const copy = new import_obsidian20.ButtonComponent(row).setButtonText(t("notionCopyName"));
+    copy.onClick(async () => {
+      try {
+        if (!this.copyFromSelection(row, value)) {
+          const view = row.ownerDocument.defaultView ?? window;
+          await view.navigator.clipboard.writeText(value);
+        }
+        if (!this.disposed) copy.setButtonText(t("copied"));
+      } catch {
+        if (!this.disposed) copy.setButtonText(t("copyFailed"));
+      }
+    });
+  }
+  copyFromSelection(row, value) {
+    const document2 = row.ownerDocument;
+    const focused = document2.activeElement;
+    const field = row.createEl("textarea", { cls: "naitflow-notion-copy-field", attr: { tabindex: "-1", readonly: "" } });
+    field.value = value;
+    try {
+      field.focus({ preventScroll: true });
+      field.select();
+      return document2.execCommand("copy");
+    } catch {
+      return false;
+    } finally {
+      field.remove();
+      focused?.focus({ preventScroll: true });
+    }
   }
   field(parent, label, type, placeholder) {
     const row = parent.createEl("label", { cls: "naitflow-notion-field" });
@@ -15089,8 +16103,7 @@ var NotionImportForm = class {
     this.controller?.abort();
     void this.preview?.plan.close();
     this.preview = void 0;
-    this.start.setDisabled(true);
-    this.results.empty();
+    this.retryHint.hidden = true;
     this.transferReport.empty();
     this.status.empty();
     this.status.removeClass("is-ready");
@@ -15100,6 +16113,7 @@ var NotionImportForm = class {
     this.invalidate();
     this.token.value = "";
     this.status.setText(this.busy ? t("notionCancelling") : "");
+    this.cancel.setDisabled(true);
     if (!this.busy) this.controls(false);
   }
   controls(busy) {
@@ -15107,85 +16121,101 @@ var NotionImportForm = class {
     this.token.disabled = busy;
     this.page.disabled = busy;
     this.destination.disabled = busy;
-    this.inspect.setDisabled(busy);
-    this.start.setDisabled(busy || !this.preview);
-    this.cancel.setDisabled(!busy && !this.preview);
+    this.start.setDisabled(busy || !this.token.value.trim() || !this.page.value.trim());
+    this.cancel.setDisabled(!busy);
   }
-  async read() {
-    if (this.busy || this.disposed) return;
-    this.invalidate();
-    this.controller = new AbortController();
-    const signal = this.controller.signal;
-    this.controls(true);
-    this.status.setText(t("notionReading"));
-    try {
-      const preview = await prepareNotionApi(
-        this.plugin.app,
-        this.token.value,
-        this.page.value,
-        signal,
-        (label) => {
-          if (!signal.aborted && !this.disposed) this.status.setText(label);
-        }
-      );
-      if (signal.aborted || this.disposed) {
-        await preview.plan.close();
-        return;
-      }
-      this.preview = preview;
-      const { plan, issues } = preview;
-      this.status.setText(t("notionPreviewReady", { pages: plan.pagesCount, attachments: plan.attachmentsCount }));
-      this.status.addClass("is-ready");
-      if (plan.renamedCount) this.results.createEl("p", { text: t("importDuplicatesWarning", { count: plan.renamedCount }) });
-      if (issues.length) {
-        const details = this.results.createEl("details");
-        details.createEl("summary", { text: t("notionIssues", { count: issues.length }) });
-        const list = details.createEl("ul");
-        for (const issue of issues) list.createEl("li", { text: `${issue.page} \xB7 ${issueLabel(issue.type)}` });
-      }
-    } catch (error) {
-      if (!this.disposed) this.status.setText(notionImportError(error));
-    } finally {
-      if (signal.aborted) this.token.value = "";
-      this.controls(false);
-    }
+  resultBody(kind) {
+    this.status.empty();
+    this.status.toggleClass("is-ready", kind === "success");
+    const heading2 = this.status.createDiv(`naitflow-notion-result-heading is-${kind}`);
+    const icon = heading2.createSpan({ attr: { "aria-hidden": "true" } });
+    const icons = { success: "circle-check-big", warning: "triangle-alert", error: "circle-x" };
+    (0, import_obsidian20.setIcon)(icon, icons[kind]);
+    heading2.createSpan({ text: t(kind === "error" ? "notionImportFailed" : "notionImported") });
+    return this.status.createDiv("naitflow-notion-result-body");
   }
   async run() {
-    if (this.busy || !this.preview || this.disposed) return;
-    const preview = this.preview;
+    if (this.busy || this.disposed || !this.token.value.trim() || !this.page.value.trim()) return;
+    if (!this.preview) {
+      this.controller?.abort();
+      this.controller = new AbortController();
+    }
+    const signal = this.controller.signal;
     this.transferReport.empty();
     this.status.removeClass("is-ready");
+    this.retryHint.hidden = true;
     this.controls(true);
+    this.progressTrack.hidden = false;
+    this.progressBar.style.width = "0%";
+    let writing = false;
     try {
+      if (!this.preview) {
+        let pagesRead = 0;
+        this.status.setText(t("notionReading"));
+        const preview2 = await prepareNotionApi(
+          this.plugin.app,
+          this.token.value,
+          this.page.value,
+          signal,
+          (label) => {
+            if (signal.aborted || this.disposed) return;
+            this.status.setText(label);
+            pagesRead++;
+            this.progressBar.style.width = `${48 * pagesRead / (pagesRead + 30)}%`;
+          }
+        );
+        if (signal.aborted || this.disposed) {
+          await preview2.plan.close();
+          return;
+        }
+        this.preview = preview2;
+      }
+      const preview = this.preview;
+      this.progressBar.style.width = "50%";
+      writing = true;
+      this.status.setText(t("importing"));
       const result = await preview.plan.execute(this.destination.value, ({ current, total, label }) => {
-        if (!this.disposed && !this.controller?.signal.aborted) this.status.setText(`${current}/${total} \xB7 ${label}`);
+        if (!this.disposed && !signal.aborted) {
+          this.progressBar.style.width = `${total ? 50 + current / total * 50 : 50}%`;
+          this.status.setText(`${current}/${total} \xB7 ${label}`);
+        }
       });
-      if (this.disposed || this.controller?.signal.aborted) return;
+      if (this.disposed || signal.aborted) return;
       this.plugin.refreshUi();
-      const counts = t("importCompleteSummary", { pages: result.pages, attachments: result.attachments });
-      const folder = t("notionResultFolder", { folder: result.destination });
-      if (result.attachmentFailures?.length) {
-        const count = result.attachmentFailures.length;
-        this.status.setText(`${counts} ${t("notionMissingAttachments", { count })} ${folder}`);
+      const failures = result.attachmentFailures ?? [];
+      const body = this.resultBody(failures.length ? "warning" : "success");
+      showImportResultCounts(body, [
+        [t("notionImportedPages"), result.pages],
+        [t("notionImportedAttachments"), result.attachments]
+      ]);
+      if (failures.length) {
+        const count = failures.length;
+        body.createDiv({ text: t("notionMissingAttachments", { count }) });
         const details = this.transferReport.createEl("details");
         details.createEl("summary", { text: t("notionFailedAttachmentDetails", { count }) });
         const list = details.createEl("ul");
-        for (const failure of result.attachmentFailures) {
+        for (const failure of failures) {
           list.createEl("li", { text: `${failure.path} \xB7 ${attachmentErrorLabel(failure.error)}` });
         }
-        this.transferReport.createEl("p", { text: t("notionRetryAttachmentsHint") });
+        this.retryHint.hidden = false;
         this.start.setButtonText(t("notionRetryAttachments"));
         return;
       }
-      this.status.addClass("is-ready");
-      this.status.setText(`${counts} ${folder}`);
       await preview.plan.close();
       this.preview = void 0;
       this.token.value = "";
+      this.start.setButtonText(t("importStart"));
     } catch (error) {
-      if (!this.disposed) this.status.setText(`${notionImportError(error)} ${t("notionRetry")}`);
+      if (!this.disposed && !signal.aborted) {
+        const message = notionImportError(error);
+        this.resultBody("error").setText(this.preview ? `${message} ${t("notionRetry")}` : message);
+      }
     } finally {
-      this.controls(false);
+      this.progressTrack.hidden = true;
+      if (!this.disposed) {
+        if (signal.aborted) this.status.setText(t(writing ? "notionCancelled" : "notionCancelledBeforeWrite"));
+        this.controls(false);
+      }
     }
   }
 };
@@ -15204,23 +16234,6 @@ function attachmentErrorLabel(error) {
     case "source":
       return t("notionMediaSource");
   }
-}
-function issueLabel(type) {
-  const keys = {
-    toggle: "notionIssueToggle",
-    column_list: "notionIssueColumns",
-    synced_block: "notionIssueSynced",
-    text_style: "notionIssueStyle",
-    table_row_header: "notionIssueTable",
-    bookmark: "notionIssueLink",
-    embed: "notionIssueLink",
-    link_preview: "notionIssueLink",
-    icon: "notionIssueIcon",
-    cover: "notionIssueCover",
-    child_database: "notionIssueDatabase",
-    table_of_contents: "notionIssueContents"
-  };
-  return keys[type] ? t(keys[type]) : t("notionUnsupported", { type });
 }
 function notionImportError(error) {
   const code = error instanceof Error ? error.message : "";
@@ -15241,10 +16254,10 @@ function notionImportError(error) {
 }
 
 // src/buildin-import-settings.ts
-var import_obsidian19 = require("obsidian");
+var import_obsidian22 = require("obsidian");
 
 // src/buildin-page-import.ts
-var import_obsidian18 = require("obsidian");
+var import_obsidian21 = require("obsidian");
 var BUILDIN_PAGE_ID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 function buildinPageId(input) {
   const value = input.trim();
@@ -15266,7 +16279,7 @@ async function restoreBuildinAppearance(app, destination, notes, options) {
     log(`${path}
 ${message}`);
   };
-  const folder = (0, import_obsidian18.normalizePath)(destination + "/_buildin_appearance");
+  const folder = (0, import_obsidian21.normalizePath)(destination + "/_buildin_appearance");
   for (const [index, note] of notes.entries()) {
     signal.throwIfAborted();
     onProgress(index, notes.length);
@@ -15275,14 +16288,14 @@ ${message}`);
     const file = app.vault.getAbstractFileByPath(note.path);
     let properties;
     try {
-      if (file instanceof import_obsidian18.TFile) {
-        const info = (0, import_obsidian18.getFrontMatterInfo)(await app.vault.read(file));
-        if (info.exists) properties = asRecord((0, import_obsidian18.parseYaml)(info.frontmatter));
+      if (file instanceof import_obsidian21.TFile) {
+        const info = (0, import_obsidian21.getFrontMatterInfo)(await app.vault.read(file));
+        if (info.exists) properties = asRecord((0, import_obsidian21.parseYaml)(info.frontmatter));
       }
     } catch {
       signal.throwIfAborted();
     }
-    if (!(file instanceof import_obsidian18.TFile) || properties?.[BUILDIN_ID_FIELD] !== note.id) {
+    if (!(file instanceof import_obsidian21.TFile) || properties?.[BUILDIN_ID_FIELD] !== note.id) {
       recordFailure(note.path, t("buildinArtworkPageError", { reason: t("buildinNoteMissing") }));
       continue;
     }
@@ -15358,7 +16371,7 @@ async function saveAppearanceImage(app, folder, id, role, image, signal) {
       await app.vault.createBinary(path, image.bytes);
       return path;
     }
-    if (existing instanceof import_obsidian18.TFile) {
+    if (existing instanceof import_obsidian21.TFile) {
       const bytes = new Uint8Array(await app.vault.readBinary(existing));
       const incoming = new Uint8Array(image.bytes);
       if (bytes.length === incoming.length && bytes.every((byte, offset) => byte === incoming[offset])) return path;
@@ -15443,7 +16456,7 @@ async function downloadMedia(value, role, signal, resolveKey, presets) {
         const isPhoto = name.startsWith("photo");
         const extension2 = isPhoto ? "jpeg" : "png";
         const group = isPhoto ? "nasa-spacex" : "buildin-ai";
-        const path = (0, import_obsidian18.normalizePath)(`${presets.pluginDir}/presets/covers/${group}/${name}.${extension2}`);
+        const path = (0, import_obsidian21.normalizePath)(`${presets.pluginDir}/presets/covers/${group}/${name}.${extension2}`);
         try {
           const bytes = await presets.adapter.readBinary(path);
           if (bytes.byteLength) {
@@ -15483,7 +16496,7 @@ var REDIRECT_URI = `http://127.0.0.1:${CALLBACK_PORT}/callback`;
 var BUILDIN_RATE_RETRIES = 3;
 var BUILDIN_MAX_RETRY_DELAY = 3e5;
 var DEFAULT_DESTINATION = "_import_buildin_md_api";
-var BuildinImportModal = class extends import_obsidian19.Modal {
+var BuildinImportModal = class extends import_obsidian22.Modal {
   constructor(app, pluginDir, state, save, refresh, closed) {
     super(app);
     this.pluginDir = pluginDir;
@@ -15494,7 +16507,6 @@ var BuildinImportModal = class extends import_obsidian19.Modal {
   }
   lifetime = new AbortController();
   token = "";
-  checkedId;
   archive;
   busy;
   archivePicker;
@@ -15508,7 +16520,6 @@ var BuildinImportModal = class extends import_obsidian19.Modal {
   secret;
   source;
   authorizeButton;
-  inspectButton;
   artworkButton;
   apiStatus;
   report;
@@ -15532,7 +16543,7 @@ var BuildinImportModal = class extends import_obsidian19.Modal {
     const pickerRow = zip.createDiv("naitflow-buildin-picker");
     this.archivePicker = pickerRow.createEl("input", { type: "file", attr: { accept: ".zip,application/zip" } });
     this.archivePicker.hidden = true;
-    this.chooseButton = new import_obsidian19.ButtonComponent(pickerRow).setButtonText(t("importChooseArchive")).onClick(() => this.archivePicker.click());
+    this.chooseButton = new import_obsidian22.ButtonComponent(pickerRow).setButtonText(t("importChooseArchive")).onClick(() => this.archivePicker.click());
     this.archiveName = pickerRow.createSpan({ cls: "naitflow-notion-help", attr: { "aria-live": "polite" } });
     this.archivePicker.addEventListener("change", () => {
       const archive = this.archivePicker.files?.[0];
@@ -15544,7 +16555,7 @@ var BuildinImportModal = class extends import_obsidian19.Modal {
     }, { signal });
     this.destination = this.field(zip, t("importDestination"));
     this.destination.value = this.state.zip?.destination ?? DEFAULT_DESTINATION;
-    this.zipButton = new import_obsidian19.ButtonComponent(zip).setButtonText(t("importZip")).setCta().onClick(() => void this.importZip());
+    this.zipButton = new import_obsidian22.ButtonComponent(zip).setButtonText(t("importZip")).setCta().onClick(() => void this.importZip());
     this.zipStatus = zip.createDiv({ cls: "naitflow-notion-status", attr: { role: "status" } });
     this.showZipResult();
     const api = panel.createEl("section", { cls: "naitflow-buildin-stage" });
@@ -15574,23 +16585,27 @@ var BuildinImportModal = class extends import_obsidian19.Modal {
     connect.createEl("strong", { cls: "naitflow-buildin-step-title", text: t("buildinConnectStep") });
     this.clientId = this.field(connect, t("buildinClientId"));
     this.secret = this.field(connect, t("buildinClientSecret"), "password");
-    this.authorizeButton = new import_obsidian19.ButtonComponent(connect).setButtonText(t("buildinAuthorize")).onClick(() => void this.authorize());
+    this.authorizeButton = new import_obsidian22.ButtonComponent(connect).setButtonText(t("buildinAuthorize")).onClick(() => void this.authorize());
     const form = this.apiPanel.createDiv("naitflow-buildin-import-form");
-    this.source = this.field(form, t("buildinSourcePage"));
+    const sourceField = form.createDiv("naitflow-buildin-source-field");
+    this.source = this.field(sourceField, t("buildinSourcePage"));
     this.source.placeholder = "https://buildin.ai/\u2026";
     this.source.value = this.state.checkedId ? `https://buildin.ai/${this.state.checkedId}` : "";
-    form.createDiv({ text: t("buildinArtworkSourceHelp"), cls: "naitflow-notion-help" });
+    const sourceHelp = sourceField.createDiv({
+      text: t("buildinArtworkSourceHelp"),
+      cls: "naitflow-notion-help",
+      attr: { id: "naitflow-buildin-source-help" }
+    });
+    this.source.setAttribute("aria-describedby", sourceHelp.id);
     this.source.addEventListener("input", () => {
-      this.checkedId = void 0;
       this.syncControls();
-      this.apiStatus.setText(t("buildinAuthorized"));
+      this.apiStatus.empty();
     }, { signal });
     const actions = form.createDiv("naitflow-notion-actions");
-    this.inspectButton = new import_obsidian19.ButtonComponent(actions).setButtonText(t("buildinCheckPage")).onClick(() => void this.inspect());
-    this.artworkButton = new import_obsidian19.ButtonComponent(actions).setButtonText(t("buildinArtworkStart")).setCta().onClick(() => void this.restoreArtwork());
+    this.artworkButton = new import_obsidian22.ButtonComponent(actions).setButtonText(t("buildinArtworkStart")).setCta().onClick(() => void this.restoreArtwork());
     this.apiStatus = api.createDiv({ cls: "naitflow-notion-status naitflow-buildin-import-form", attr: { role: "status" } });
     if (!this.state.zip) this.apiStatus.setText(t("buildinAwaitZip"));
-    else if (!import_obsidian19.Platform.isDesktopApp) this.apiStatus.setText(t("buildinDesktopOnly"));
+    else if (!import_obsidian22.Platform.isDesktopApp) this.apiStatus.setText(t("buildinDesktopOnly"));
     this.report = api.createDiv({ cls: "naitflow-buildin-import-form naitflow-notion-help naitflow-buildin-report", attr: { "aria-live": "polite" } });
     this.showReport();
     const log = panel.createEl("details", { cls: "naitflow-buildin-stage" });
@@ -15607,7 +16622,7 @@ var BuildinImportModal = class extends import_obsidian19.Modal {
     const zip = this.state.zip;
     if (!zip) return false;
     const { vault } = this.app;
-    if (vault.getAbstractFileByPath(zip.destination) instanceof import_obsidian19.TFolder && vault.getAbstractFileByPath(`${zip.destination}.md`) instanceof import_obsidian19.TFile && zip.notes.some(({ path }) => vault.getAbstractFileByPath(path) instanceof import_obsidian19.TFile)) return false;
+    if (vault.getAbstractFileByPath(zip.destination) instanceof import_obsidian22.TFolder && vault.getAbstractFileByPath(`${zip.destination}.md`) instanceof import_obsidian22.TFile && zip.notes.some(({ path }) => vault.getAbstractFileByPath(path) instanceof import_obsidian22.TFile)) return false;
     delete this.state.zip;
     delete this.state.checkedId;
     delete this.state.report;
@@ -15628,7 +16643,7 @@ var BuildinImportModal = class extends import_obsidian19.Modal {
     const row = list.createEl("li").createDiv("naitflow-buildin-address");
     row.createSpan({ text: label });
     row.createEl("code", { text: value });
-    const copy = new import_obsidian19.ButtonComponent(row).setButtonText(t("buildinCopyAddress"));
+    const copy = new import_obsidian22.ButtonComponent(row).setButtonText(t("buildinCopyAddress"));
     copy.onClick(async () => {
       try {
         const view = copy.buttonEl.ownerDocument.defaultView ?? window;
@@ -15646,20 +16661,17 @@ var BuildinImportModal = class extends import_obsidian19.Modal {
   }
   syncControls() {
     const active2 = Boolean(this.busy);
-    const api = Boolean(this.state.zip && import_obsidian19.Platform.isDesktopApp);
+    const api = Boolean(this.state.zip && import_obsidian22.Platform.isDesktopApp);
     this.chooseButton.setDisabled(active2);
     this.archiveName.setText(this.archive?.name ?? this.state.zip?.archiveName ?? t("buildinZipNoArchive"));
     this.destination.disabled = active2;
     this.zipButton.setDisabled(active2 || !this.archive);
-    this.zipButton.setButtonText(t(this.busy === "zip" ? "importing" : "importZip"));
     this.apiPanel.inert = !api;
     this.clientId.disabled = !api || Boolean(this.token) || active2;
     this.secret.disabled = this.clientId.disabled;
     this.authorizeButton.setDisabled(this.clientId.disabled);
     this.source.disabled = !api || !this.token || active2;
-    this.inspectButton.setDisabled(this.source.disabled);
-    this.artworkButton.setDisabled(this.source.disabled || !this.checkedId);
-    this.artworkButton.setButtonText(t(this.busy === "artwork" ? "buildinArtworkApplying" : "buildinArtworkStart"));
+    this.artworkButton.setDisabled(this.source.disabled || !this.source.value.trim());
   }
   async importZip() {
     if (this.busy || !this.archive) return;
@@ -15669,7 +16681,11 @@ var BuildinImportModal = class extends import_obsidian19.Modal {
     this.syncControls();
     const destination = this.destination.value;
     this.zipStatus.removeClass("is-ready", "is-error");
-    this.setStatus(this.zipStatus, t("importReading"));
+    this.zipStatus.empty();
+    const updateProgress = this.createProgress(this.zipStatus);
+    const reading = t("importReading");
+    updateProgress(0, 0, reading);
+    this.log(reading);
     let plan;
     try {
       try {
@@ -15680,13 +16696,11 @@ var BuildinImportModal = class extends import_obsidian19.Modal {
         this.zipStatus.empty();
         this.zipStatus.addClass("is-error");
         const icon = this.zipStatus.createSpan({ cls: "naitflow-buildin-status-icon", attr: { "aria-hidden": "true" } });
-        (0, import_obsidian19.setIcon)(icon, "circle-x");
+        (0, import_obsidian22.setIcon)(icon, "circle-x");
         this.zipStatus.createSpan({ text: message });
         this.log(message);
         return;
       }
-      this.zipStatus.empty();
-      const updateProgress = this.createProgress(this.zipStatus);
       let lastLogged = -1;
       const result = await plan.execute(destination, ({ current, total }) => {
         const progress = t("buildinZipProgress", { current, total });
@@ -15700,13 +16714,12 @@ var BuildinImportModal = class extends import_obsidian19.Modal {
       this.state.checkedId = void 0;
       this.state.report = void 0;
       this.archive = void 0;
-      this.checkedId = void 0;
       this.source.value = "";
       this.destination.value = result.destination;
       this.showZipResult();
       this.showReport();
-      this.log(this.zipStatus.textContent ?? "");
-      this.apiStatus.setText(t(!import_obsidian19.Platform.isDesktopApp ? "buildinDesktopOnly" : this.token ? "buildinAuthorized" : "buildinAwaitIntegration"));
+      this.log(t("buildinZipComplete", { pages: this.state.zip.notes.length, attachments: this.state.zip.attachments }));
+      this.apiStatus.setText(!import_obsidian22.Platform.isDesktopApp ? t("buildinDesktopOnly") : this.token ? "" : t("buildinAwaitIntegration"));
       this.refresh();
     } catch (error) {
       if (!signal.aborted) {
@@ -15726,12 +16739,17 @@ var BuildinImportModal = class extends import_obsidian19.Modal {
     const zip = this.state.zip;
     this.zipStatus.toggleClass("is-ready", Boolean(zip));
     if (!zip) return;
-    const icon = this.zipStatus.createSpan("naitflow-buildin-status-icon");
-    (0, import_obsidian19.setIcon)(icon, "circle-check-big");
-    this.zipStatus.createSpan({ text: t("buildinZipComplete", { pages: zip.notes.length, attachments: zip.attachments }) });
+    const heading2 = this.zipStatus.createDiv("naitflow-notion-result-heading");
+    const icon = heading2.createSpan({ attr: { "aria-hidden": "true" } });
+    (0, import_obsidian22.setIcon)(icon, "circle-check-big");
+    heading2.createSpan({ text: t("buildinZipImported") });
+    showImportResultCounts(this.zipStatus.createDiv("naitflow-notion-result-body"), [
+      [t("buildinZipNotes"), zip.notes.length],
+      [t("buildinZipAttachments"), zip.attachments]
+    ]);
   }
   async authorize() {
-    if (this.busy || !this.state.zip || this.token || !import_obsidian19.Platform.isDesktopApp) return;
+    if (this.busy || !this.state.zip || this.token || !import_obsidian22.Platform.isDesktopApp) return;
     const clientId = this.clientId.value.trim();
     const clientSecret = this.secret.value.trim();
     if (!clientId || !clientSecret) {
@@ -15755,7 +16773,8 @@ var BuildinImportModal = class extends import_obsidian19.Modal {
       if (typeof payload.access_token !== "string" || !payload.access_token) throw new Error(t("buildinInvalidResponse"));
       signal.throwIfAborted();
       this.token = payload.access_token;
-      this.setStatus(this.apiStatus, t("buildinAuthorized"));
+      this.apiStatus.empty();
+      this.log(t("buildinAuthorized"));
     } catch (error) {
       this.apiError(error);
     } finally {
@@ -15764,50 +16783,32 @@ var BuildinImportModal = class extends import_obsidian19.Modal {
       await this.persist();
     }
   }
-  async inspect() {
-    const zip = this.state.zip;
-    if (this.busy || !zip || !this.token) return;
-    this.checkedId = void 0;
-    this.syncControls();
-    const id = buildinPageId(this.source.value);
-    if (!id) {
-      this.setStatus(this.apiStatus, t("buildinInvalidPage"));
-      return;
-    }
-    if (!zip.notes.some((note) => note.id === id)) {
-      this.setStatus(this.apiStatus, t("buildinPageNotInArchive"));
-      return;
-    }
-    const options = this.readOptions();
-    this.busy = "check";
-    this.syncControls();
-    this.setStatus(this.apiStatus, t("buildinChecking"));
-    try {
-      const page = await this.readPage(id, options);
-      options.signal.throwIfAborted();
-      this.log(describeBuildinIcon(page.icon));
-      this.checkedId = id;
-      this.state.checkedId = id;
-      this.setStatus(this.apiStatus, t("buildinPageChecked"));
-    } catch (error) {
-      this.apiError(error);
-    } finally {
-      this.finish();
-      await this.persist();
-    }
-  }
   async restoreArtwork() {
     const zip = this.state.zip;
-    const id = this.checkedId;
-    if (this.busy || !zip || !id || !this.token || buildinPageId(this.source.value) !== id) return;
+    if (this.busy || !zip || !this.token || !this.source.value.trim()) return;
     const options = this.readOptions();
     this.busy = "artwork";
     this.syncControls();
-    this.setStatus(this.apiStatus, t("buildinArtworkApplying"));
+    this.apiStatus.empty();
     this.report.hidden = true;
     const updateProgress = this.createProgress(this.apiStatus);
+    const reading = t("buildinChecking");
+    updateProgress(0, 0, reading);
+    this.log(reading);
+    let checking = true;
     let unauthorized = false;
     try {
+      const id = buildinPageId(this.source.value);
+      if (!id) throw new Error(t("buildinInvalidPage"));
+      if (!zip.notes.some((note) => note.id === id)) throw new Error(t("buildinPageNotInArchive"));
+      const page = await this.readPage(id, options);
+      options.signal.throwIfAborted();
+      this.log(describeBuildinIcon(page.icon));
+      this.state.checkedId = id;
+      checking = false;
+      const applying = t("buildinArtworkApplying");
+      updateProgress(0, zip.notes.length, applying);
+      this.log(applying);
       const { icons, covers, failures } = await restoreBuildinAppearance(this.app, zip.destination, zip.notes, {
         signal: options.signal,
         pluginDir: this.pluginDir,
@@ -15832,12 +16833,12 @@ var BuildinImportModal = class extends import_obsidian19.Modal {
       options.signal.throwIfAborted();
       this.state.report = { icons, covers, failures };
       this.showReport();
-      if (unauthorized) this.apiError(new BuildinHttpError(401));
+      if (unauthorized) this.apiError(new BuildinHttpError(401), t("buildinArtworkFailed"));
       else this.apiStatus.empty();
       this.log(t("buildinArtworkResult", { icons, covers, count: failures.length }));
       this.refresh();
     } catch (error) {
-      this.apiError(error);
+      this.apiError(error, t(checking ? "buildinPageCheckFailed" : "buildinArtworkFailed"));
     } finally {
       this.report.hidden = false;
       this.finish();
@@ -15861,11 +16862,17 @@ var BuildinImportModal = class extends import_obsidian19.Modal {
     const { failures } = report;
     const legacyCounts = "summary" in report ? /^\D+(\d+)\D+(\d+)\D+(\d+)\D*$/.exec(report.summary) : null;
     const counts = "icons" in report ? report : legacyCounts && { icons: Number(legacyCounts[1]), covers: Number(legacyCounts[2]) };
-    const heading2 = this.report.createDiv("naitflow-notion-status is-ready");
-    const icon = heading2.createSpan({ cls: "naitflow-buildin-status-icon", attr: { "aria-hidden": "true" } });
-    (0, import_obsidian19.setIcon)(icon, "circle-check-big");
+    const status = this.report.createDiv("naitflow-notion-status is-ready");
+    const heading2 = status.createDiv("naitflow-notion-result-heading");
+    const icon = heading2.createSpan({ attr: { "aria-hidden": "true" } });
+    (0, import_obsidian22.setIcon)(icon, "circle-check-big");
     heading2.createSpan({ text: t("buildinArtworkComplete") });
-    if (counts) this.report.createDiv({ text: t("buildinArtworkCounts", { icons: counts.icons, covers: counts.covers }) });
+    if (counts) {
+      showImportResultCounts(status.createDiv("naitflow-notion-result-body"), [
+        [t("buildinArtworkIcons"), counts.icons],
+        [t("buildinArtworkCovers"), counts.covers]
+      ]);
+    }
     if (failures.length) {
       this.report.createDiv({ cls: "naitflow-buildin-report-error", text: t("buildinArtworkErrorCount", { count: failures.length }) });
       const detail = this.report.createEl("details", { cls: "naitflow-buildin-report-errors" });
@@ -15889,13 +16896,23 @@ var BuildinImportModal = class extends import_obsidian19.Modal {
     if (typeof page.id !== "string" || page.id.toLowerCase() !== id) throw new Error(t("buildinInvalidResponse"));
     return page;
   }
-  apiError(error) {
+  apiError(error, title) {
     if (this.lifetime.signal.aborted) return;
     if (error instanceof BuildinHttpError && error.status === 401) {
       this.token = "";
-      this.checkedId = void 0;
     }
-    this.setStatus(this.apiStatus, error instanceof Error ? error.message : t("buildinNetworkError"));
+    const message = error instanceof Error ? error.message : t("buildinNetworkError");
+    if (!title) {
+      this.setStatus(this.apiStatus, message);
+      return;
+    }
+    this.apiStatus.empty();
+    const heading2 = this.apiStatus.createDiv("naitflow-notion-result-heading is-error");
+    const icon = heading2.createSpan({ attr: { "aria-hidden": "true" } });
+    (0, import_obsidian22.setIcon)(icon, "circle-x");
+    heading2.createSpan({ text: title });
+    this.apiStatus.createDiv({ cls: "naitflow-notion-result-body", text: message });
+    this.log(message);
   }
   finish() {
     this.busy = void 0;
@@ -15943,7 +16960,7 @@ async function buildinJson(path, options) {
     log?.(endpoint);
     let response;
     try {
-      response = await (0, import_obsidian19.requestUrl)({
+      response = await (0, import_obsidian22.requestUrl)({
         url: BUILDIN_API + path,
         method,
         body: options.form?.toString(),
@@ -16020,7 +17037,7 @@ function waitForBuildinRetry(ms, signal) {
   });
 }
 async function receiveBuildinCode(clientId, signal) {
-  if (!import_obsidian19.Platform.isDesktopApp || !window.require) throw new Error(t("buildinDesktopOnly"));
+  if (!import_obsidian22.Platform.isDesktopApp || !window.require) throw new Error(t("buildinDesktopOnly"));
   let http;
   let openBrowser;
   try {
@@ -16097,7 +17114,7 @@ var DEFAULT_SETTINGS = {
   pageOrder: [],
   trashRecords: []
 };
-var NaitFlowSettingTab = class extends import_obsidian20.PluginSettingTab {
+var NaitFlowSettingTab = class extends import_obsidian23.PluginSettingTab {
   constructor(app, plugin) {
     super(app, plugin);
     this.plugin = plugin;
@@ -16108,12 +17125,12 @@ var NaitFlowSettingTab = class extends import_obsidian20.PluginSettingTab {
   display() {
     this.hide();
     this.containerEl.empty();
+    this.containerEl.addClass("naitflow-settings");
     this.containerEl.createEl("h2", { text: "NaitFlow" });
-    this.containerEl.createEl("p", { cls: "naitflow-settings-intro", text: t("settingsIntro") });
     this.containerEl.createEl("h3", { text: t("importData") });
-    new import_obsidian20.Setting(this.containerEl).setName(t("importFormats")).setDesc(t("importFormatsDesc")).addButton((button) => button.setButtonText(t("importZip")).setCta().onClick(() => this.plugin.openImporter()));
+    new import_obsidian23.Setting(this.containerEl).setName(t("importFormats")).setDesc(t("importFormatsDesc")).addButton((button) => button.setButtonText(t("importZip")).setCta().onClick(() => this.plugin.openImporter()));
     this.notionImport = new NotionImportSettings(this.plugin, this.containerEl);
-    new import_obsidian20.Setting(this.containerEl).setName(t("buildinImport")).setDesc(t("buildinImportDesc")).addButton((button) => button.setButtonText(t("importStart")).onClick(() => {
+    new import_obsidian23.Setting(this.containerEl).setName(t("buildinImport")).setDesc(t("buildinImportDesc")).addButton((button) => button.setButtonText(t("importStart")).onClick(() => {
       if (this.buildinImport) return;
       const state = this.plugin.settings.buildinImport ??= { log: [] };
       this.buildinImport = new BuildinImportModal(
@@ -16130,18 +17147,31 @@ var NaitFlowSettingTab = class extends import_obsidian20.PluginSettingTab {
       this.buildinImport.open();
     }));
     this.containerEl.createEl("h3", { text: t("otherSettings") });
-    new import_obsidian20.Setting(this.containerEl).setName(t("mediaFolder")).setDesc(t("mediaFolderDesc")).addText((text) => text.setValue(this.plugin.settings.assetsFolder).onChange(async (value) => {
+    new import_obsidian23.Setting(this.containerEl).setName(t("mediaFolder")).setDesc(t("mediaFolderDesc")).addText((text) => text.setValue(this.plugin.settings.assetsFolder).onChange(async (value) => {
       this.plugin.settings.assetsFolder = value.trim() || DEFAULT_SETTINGS.assetsFolder;
       await this.plugin.saveSettings();
     }));
-    new import_obsidian20.Setting(this.containerEl).setName("Unsplash Access Key").setDesc(t("unsplashKeyDesc")).addText((text) => {
+    const unsplash = new import_obsidian23.Setting(this.containerEl).setName("Unsplash Access Key").setClass("naitflow-unsplash-key-setting").addText((text) => {
       text.inputEl.type = "password";
+      text.inputEl.setAttribute("aria-label", "Unsplash Access Key");
+      text.inputEl.setAttribute("aria-describedby", "naitflow-unsplash-key-help");
       text.setPlaceholder(t("unsplashKeyPlaceholder")).setValue(this.plugin.settings.unsplashAccessKey).onChange(async (value) => {
         this.plugin.settings.unsplashAccessKey = value.trim();
         await this.plugin.saveSettings();
       });
     });
-    new import_obsidian20.Setting(this.containerEl).setName(t("openTreeOnStartup")).addToggle((toggle) => toggle.setValue(this.plugin.settings.openTreeOnStartup).onChange(async (value) => {
+    const unsplashHelp = unsplash.controlEl.createDiv({
+      cls: "naitflow-notion-help naitflow-unsplash-key-help",
+      text: t("unsplashKeyDesc") + " ",
+      attr: { id: "naitflow-unsplash-key-help" }
+    });
+    unsplashHelp.createEl("a", {
+      href: "https://unsplash.com/",
+      text: "Unsplash",
+      attr: { target: "_blank", rel: "noopener noreferrer" }
+    });
+    unsplashHelp.appendText(".");
+    new import_obsidian23.Setting(this.containerEl).setName(t("openTreeOnStartup")).setDesc(t("openTreeOnStartupDesc")).addToggle((toggle) => toggle.setValue(this.plugin.settings.openTreeOnStartup).onChange(async (value) => {
       this.plugin.settings.openTreeOnStartup = value;
       await this.plugin.saveSettings();
     }));
@@ -16154,7 +17184,7 @@ var NaitFlowSettingTab = class extends import_obsidian20.PluginSettingTab {
 };
 
 // src/main.ts
-var NaitFlowPlugin = class extends import_obsidian21.Plugin {
+var NaitFlowPlugin = class extends import_obsidian24.Plugin {
   settings = { ...DEFAULT_SETTINGS, recentEmoji: [], recentIcons: [], trashRecords: [] };
   headers;
   slashMenu;
@@ -16162,6 +17192,7 @@ var NaitFlowPlugin = class extends import_obsidian21.Plugin {
   emojiFontDocuments = /* @__PURE__ */ new WeakSet();
   settingsSave = Promise.resolve();
   movingPage;
+  treeRefreshLocks = 0;
   async onload() {
     await this.loadSettings();
     this.loadEmojiFont(document, window);
@@ -16171,7 +17202,7 @@ var NaitFlowPlugin = class extends import_obsidian21.Plugin {
     this.headers = new PageHeaderManager(this);
     this.slashMenu = new SlashMenuSuggest(this.app);
     this.registerEditorSuggest(this.slashMenu);
-    this.registerEditorExtension([blockDragExtension, selectionToolbarExtension]);
+    this.registerEditorExtension([blockDragExtension, selectionToolbarExtension, literalStarLinesExtension, inlineEmphasisExtension, dividerInputExtension]);
     registerSubpageLinkHover(this);
     this.registerView(VIEW_TYPE_NAITFLOW, (leaf) => new NaitFlowTreeView(leaf, this));
     this.addRibbonIcon("panels-top-left", t("openPagesRibbon"), () => void this.activateTree());
@@ -16201,10 +17232,11 @@ var NaitFlowPlugin = class extends import_obsidian21.Plugin {
       if (file !== this.movingPage) void this.renamePairedFolder(file, oldPath);
     }));
     this.app.workspace.onLayoutReady(() => {
+      void this.applyMarkdownAutoPairDefault();
       this.headers.schedule();
       if (this.settings.openTreeOnStartup && !this.app.workspace.getLeavesOfType(VIEW_TYPE_NAITFLOW).length) void this.activateTree();
       const conflicts = ["iconic", "obsidian-icon-folder", "banners-reloaded", "pixel-banner"].filter((id) => this.isPluginEnabled(id));
-      if (conflicts.length) new import_obsidian21.Notice(t("pluginConflict"), 7e3);
+      if (conflicts.length) new import_obsidian24.Notice(t("pluginConflict"), 7e3);
     });
   }
   onunload() {
@@ -16221,6 +17253,17 @@ var NaitFlowPlugin = class extends import_obsidian21.Plugin {
   }
   openImporter() {
     chooseImportArchive(this);
+  }
+  get treeRefreshDeferred() {
+    return this.treeRefreshLocks > 0 || this.movingPage !== void 0;
+  }
+  async withDeferredTreeRefresh(operation) {
+    this.treeRefreshLocks++;
+    try {
+      await operation();
+    } finally {
+      if (--this.treeRefreshLocks === 0) this.refreshUi();
+    }
   }
   refreshUi() {
     this.headers.schedule();
@@ -16258,6 +17301,22 @@ var NaitFlowPlugin = class extends import_obsidian21.Plugin {
     }).then(() => this.saveData(this.settings));
     await this.settingsSave;
   }
+  async applyMarkdownAutoPairDefault() {
+    if (this.settings.markdownAutoPairDefaultApplied) return;
+    const vault = this.app.vault;
+    if (typeof vault.getConfig !== "function" || typeof vault.setConfig !== "function") return;
+    try {
+      const autoPair = vault.getConfig("autoPairMarkdown");
+      if (typeof autoPair !== "boolean") return;
+      if (autoPair) vault.setConfig("autoPairMarkdown", false);
+      if (vault.getConfig("autoPairMarkdown") !== false) return;
+      this.settings.markdownAutoPairDefaultApplied = true;
+      await this.saveSettings();
+    } catch (error) {
+      delete this.settings.markdownAutoPairDefaultApplied;
+      console.warn("NaitFlow: could not apply the Markdown auto-pair default", error);
+    }
+  }
   async savePageOrder(siblings) {
     const previous = this.settings.pageOrder;
     const paths = siblings.map((file) => file.path);
@@ -16276,18 +17335,29 @@ var NaitFlowPlugin = class extends import_obsidian21.Plugin {
   updatePageOrderPaths(file, oldPath) {
     const previous = this.settings.pageOrder;
     const next = previous.map(
-      (path) => path === oldPath || file instanceof import_obsidian21.TFolder && path.startsWith(`${oldPath}/`) ? file.path + path.slice(oldPath.length) : path
+      (path) => path === oldPath || file instanceof import_obsidian24.TFolder && path.startsWith(`${oldPath}/`) ? file.path + path.slice(oldPath.length) : path
     );
     if (next.every((path, index) => path === previous[index])) return;
     this.settings.pageOrder = next;
-    void this.saveSettings().catch(() => new import_obsidian21.Notice(t("pageOrderSaveFailed")));
+    void this.saveSettings().catch(() => new import_obsidian24.Notice(t("pageOrderSaveFailed")));
   }
   async linkSubpage(parent, child) {
     try {
       await addSubpageLink(this.app, parent, child);
     } catch {
-      new import_obsidian21.Notice(t("subpageLinkFailed"));
+      new import_obsidian24.Notice(t("subpageLinkFailed"));
     }
+  }
+  moveSourceParent(file, legacyParent) {
+    const physical = file.parent && this.app.vault.getFileByPath(`${file.parent.path}.md`);
+    if (physical) return physical;
+    const legacy = legacyParent && this.app.metadataCache.getFirstLinkpathDest(legacyParent, file.path);
+    if (legacy && legacy !== file) return legacy;
+    for (let folder = file.parent?.parent; folder; folder = folder.parent) {
+      const note = this.app.vault.getFileByPath(`${folder.path}.md`);
+      if (note) return note;
+    }
+    return void 0;
   }
   async movePage(file, parent) {
     if (this.movingPage) throw new Error(t("movePageBusy"));
@@ -16295,20 +17365,32 @@ var NaitFlowPlugin = class extends import_obsidian21.Plugin {
     const from = file.path;
     const fromFolder = pageFolderPath(from);
     const folderPath = parent ? pageFolderPath(parent.path) : "";
-    const to = (0, import_obsidian21.normalizePath)(folderPath ? `${folderPath}/${file.name}` : file.name);
+    const to = (0, import_obsidian24.normalizePath)(folderPath ? `${folderPath}/${file.name}` : file.name);
     const toFolder = pageFolderPath(to);
     const vault = this.app.vault;
+    let previousLink;
     try {
       if (folderPath === fromFolder || folderPath.startsWith(`${fromFolder}/`)) throw new Error(t("movePageInvalid"));
       if (vault.getAbstractFileByPath(from) !== file) throw new Error(t("movePageInvalid"));
       if (parent && vault.getAbstractFileByPath(parent.path) !== parent) throw new Error(t("movePageInvalid"));
       const legacyParent = readPageMeta(this.app, file).parent;
+      if (from !== to && (await vault.adapter.exists(to) || await vault.adapter.exists(toFolder))) {
+        throw new Error(t("movePageConflict"));
+      }
+      const previousParent = this.moveSourceParent(file, legacyParent);
+      if (previousParent && previousParent !== parent) {
+        previousLink = await prepareSubpageLinkRemoval(this.app, previousParent, file);
+      }
       if (from === to) {
         if (legacyParent) await setField(this.app, file, FIELDS.parent, null);
+        try {
+          await previousLink?.remove();
+        } catch {
+          new import_obsidian24.Notice(t("subpageUnlinkFailed"));
+        }
         if (parent) await this.linkSubpage(parent, file);
         return;
       }
-      if (await vault.adapter.exists(to) || await vault.adapter.exists(toFolder)) throw new Error(t("movePageConflict"));
       const paired = vault.getAbstractFileByPath(fromFolder);
       const legacyChildren = vault.getMarkdownFiles().flatMap((child) => {
         const reference = readPageMeta(this.app, child).parent;
@@ -16318,27 +17400,36 @@ var NaitFlowPlugin = class extends import_obsidian21.Plugin {
       const needsFolder = Boolean(folderPath && !vault.getAbstractFileByPath(folderPath));
       try {
         if (folderPath) await ensureFolder(this.app, folderPath);
+        await previousLink?.remove();
         await this.app.fileManager.renameFile(file, to);
-        if (paired instanceof import_obsidian21.TFolder) await this.app.fileManager.renameFile(paired, toFolder);
+        if (paired instanceof import_obsidian24.TFolder) await this.app.fileManager.renameFile(paired, toFolder);
       } catch (error) {
         try {
-          if (paired instanceof import_obsidian21.TFolder && paired.path === toFolder) await this.app.fileManager.renameFile(paired, fromFolder);
+          if (paired instanceof import_obsidian24.TFolder && paired.path === toFolder) await this.app.fileManager.renameFile(paired, fromFolder);
           if (file.path === to) await this.app.fileManager.renameFile(file, from);
         } catch {
-          new import_obsidian21.Notice(t("movePageRollbackFailed"), 8e3);
+          new import_obsidian24.Notice(t("movePageRollbackFailed"), 8e3);
+        }
+        if (file.path === from) {
+          try {
+            await previousLink?.restore();
+          } catch {
+            new import_obsidian24.Notice(t("movePageRollbackFailed"), 8e3);
+          }
         }
         const created = needsFolder ? vault.getAbstractFileByPath(folderPath) : null;
-        if (created instanceof import_obsidian21.TFolder && !created.children.length) await vault.delete(created).catch(() => {
+        if (created instanceof import_obsidian24.TFolder && !created.children.length) await vault.delete(created).catch(() => {
         });
         throw error;
       }
       const metadata = legacyChildren.map(({ child, parent: parent2 }) => setField(this.app, child, FIELDS.parent, pageFolderPath(parent2.path)));
       if (legacyParent) metadata.push(setField(this.app, file, FIELDS.parent, null));
       const updates = await Promise.allSettled(metadata);
-      if (paired instanceof import_obsidian21.TFolder) updates.push(...await Promise.allSettled([relocatePageMedia(this.app, fromFolder, toFolder)]));
-      if (updates.some((update) => update.status === "rejected")) new import_obsidian21.Notice(t("movePageMetadataFailed"), 8e3);
+      if (paired instanceof import_obsidian24.TFolder) updates.push(...await Promise.allSettled([relocatePageMedia(this.app, fromFolder, toFolder)]));
+      if (updates.some((update) => update.status === "rejected")) new import_obsidian24.Notice(t("movePageMetadataFailed"), 8e3);
       if (parent) await this.linkSubpage(parent, file);
     } finally {
+      previousLink?.release();
       this.movingPage = void 0;
       this.refreshUi();
     }
@@ -16357,28 +17448,28 @@ var NaitFlowPlugin = class extends import_obsidian21.Plugin {
   }
   /** Keeps `Page.md` and its sibling `Page/` together after a native rename or move. */
   async renamePairedFolder(file, oldPath) {
-    if (!(file instanceof import_obsidian21.TFile) || file.extension.toLowerCase() !== "md") return;
+    if (!(file instanceof import_obsidian24.TFile) || file.extension.toLowerCase() !== "md") return;
     const previousPath = pageFolderPath(oldPath);
     const oldFolder = this.app.vault.getAbstractFileByPath(previousPath);
-    if (!(oldFolder instanceof import_obsidian21.TFolder)) return;
+    if (!(oldFolder instanceof import_obsidian24.TFolder)) return;
     const nextPath = pageFolderPath(file.path);
     const existing = this.app.vault.getAbstractFileByPath(nextPath);
     if (existing && existing !== oldFolder) {
-      new import_obsidian21.Notice("NaitFlow: the matching page folder was not renamed because the destination already exists.", 8e3);
+      new import_obsidian24.Notice("NaitFlow: the matching page folder was not renamed because the destination already exists.", 8e3);
       return;
     }
     try {
       await this.app.fileManager.renameFile(oldFolder, nextPath);
     } catch (error) {
       console.error("NaitFlow: failed to rename matching page folder", error);
-      new import_obsidian21.Notice("NaitFlow: could not rename the matching page folder.", 8e3);
+      new import_obsidian24.Notice("NaitFlow: could not rename the matching page folder.", 8e3);
       return;
     }
     try {
       await relocatePageMedia(this.app, previousPath, nextPath);
     } catch (error) {
       console.error("NaitFlow: failed to update page media paths", error);
-      new import_obsidian21.Notice(t("renameMediaFailed"), 8e3);
+      new import_obsidian24.Notice(t("renameMediaFailed"), 8e3);
     }
   }
   loadEmojiFont(targetDocument, targetWindow) {

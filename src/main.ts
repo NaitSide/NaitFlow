@@ -8,7 +8,10 @@ import { PageHeaderManager } from "./page-header";
 import { SlashMenuSuggest } from "./slash-menu";
 import { blockDragExtension } from "./block-drag";
 import { selectionToolbarExtension } from "./selection-toolbar";
-import { addSubpageLink, registerSubpageLinkHover } from "./subpage-link-hover";
+import { literalStarLinesExtension } from "./literal-star-lines";
+import { inlineEmphasisExtension } from "./inline-emphasis";
+import { dividerInputExtension } from "./divider-input";
+import { addSubpageLink, prepareSubpageLinkRemoval, registerSubpageLinkHover } from "./subpage-link-hover";
 import { NaitFlowTreeView, VIEW_TYPE_NAITFLOW } from "./page-tree";
 import { DEFAULT_SETTINGS, NaitFlowSettings, NaitFlowSettingTab, NaitFlowTrashRecord } from "./settings";
 
@@ -20,6 +23,7 @@ export default class NaitFlowPlugin extends Plugin {
   private readonly emojiFontDocuments = new WeakSet<Document>();
   private settingsSave: Promise<void> = Promise.resolve();
   private movingPage?: TFile;
+  private treeRefreshLocks = 0;
 
   override async onload(): Promise<void> {
     await this.loadSettings();
@@ -30,7 +34,7 @@ export default class NaitFlowPlugin extends Plugin {
     this.headers = new PageHeaderManager(this);
     this.slashMenu = new SlashMenuSuggest(this.app);
     this.registerEditorSuggest(this.slashMenu);
-    this.registerEditorExtension([blockDragExtension, selectionToolbarExtension]);
+    this.registerEditorExtension([blockDragExtension, selectionToolbarExtension, literalStarLinesExtension, inlineEmphasisExtension, dividerInputExtension]);
     registerSubpageLinkHover(this);
     this.registerView(VIEW_TYPE_NAITFLOW, (leaf) => new NaitFlowTreeView(leaf, this));
     this.addRibbonIcon("panels-top-left", t("openPagesRibbon"), () => void this.activateTree());
@@ -63,6 +67,7 @@ export default class NaitFlowPlugin extends Plugin {
     }));
 
     this.app.workspace.onLayoutReady(() => {
+      void this.applyMarkdownAutoPairDefault();
       this.headers.schedule();
       if (this.settings.openTreeOnStartup && !this.app.workspace.getLeavesOfType(VIEW_TYPE_NAITFLOW).length) void this.activateTree();
       const conflicts = ["iconic", "obsidian-icon-folder", "banners-reloaded", "pixel-banner"].filter((id) => this.isPluginEnabled(id));
@@ -80,6 +85,17 @@ export default class NaitFlowPlugin extends Plugin {
   openIconPicker(file: TFile): void { new IconPickerModal(this.app, this, file).open(); }
   openCoverPicker(file: TFile): void { new CoverPickerModal(this.app, this, file).open(); }
   openImporter(): void { chooseImportArchive(this); }
+
+  get treeRefreshDeferred(): boolean { return this.treeRefreshLocks > 0 || this.movingPage !== undefined; }
+
+  async withDeferredTreeRefresh(operation: () => Promise<void>): Promise<void> {
+    this.treeRefreshLocks++;
+    try {
+      await operation();
+    } finally {
+      if (--this.treeRefreshLocks === 0) this.refreshUi();
+    }
+  }
 
   refreshUi(): void {
     this.headers.schedule();
@@ -122,6 +138,28 @@ export default class NaitFlowPlugin extends Plugin {
     await this.settingsSave;
   }
 
+  private async applyMarkdownAutoPairDefault(): Promise<void> {
+    if (this.settings.markdownAutoPairDefaultApplied) return;
+    // Obsidian's own editor toggle uses these internal Vault methods.
+    const vault = this.app.vault as typeof this.app.vault & {
+      getConfig?: (key: string) => unknown;
+      setConfig?: (key: string, value: boolean) => void;
+    };
+    if (typeof vault.getConfig !== "function" || typeof vault.setConfig !== "function") return;
+
+    try {
+      const autoPair = vault.getConfig("autoPairMarkdown");
+      if (typeof autoPair !== "boolean") return;
+      if (autoPair) vault.setConfig("autoPairMarkdown", false);
+      if (vault.getConfig("autoPairMarkdown") !== false) return;
+      this.settings.markdownAutoPairDefaultApplied = true;
+      await this.saveSettings();
+    } catch (error) {
+      delete this.settings.markdownAutoPairDefaultApplied;
+      console.warn("NaitFlow: could not apply the Markdown auto-pair default", error);
+    }
+  }
+
   async savePageOrder(siblings: TFile[]): Promise<void> {
     const previous = this.settings.pageOrder;
     const paths = siblings.map((file) => file.path);
@@ -158,6 +196,18 @@ export default class NaitFlowPlugin extends Plugin {
     }
   }
 
+  private moveSourceParent(file: TFile, legacyParent?: string): TFile | undefined {
+    const physical = file.parent && this.app.vault.getFileByPath(`${file.parent.path}.md`);
+    if (physical) return physical;
+    const legacy = legacyParent && this.app.metadataCache.getFirstLinkpathDest(legacyParent, file.path);
+    if (legacy && legacy !== file) return legacy;
+    for (let folder = file.parent?.parent; folder; folder = folder.parent) {
+      const note = this.app.vault.getFileByPath(`${folder.path}.md`);
+      if (note) return note;
+    }
+    return undefined;
+  }
+
   async movePage(file: TFile, parent?: TFile): Promise<void> {
     if (this.movingPage) throw new Error(t("movePageBusy"));
     this.movingPage = file;
@@ -167,17 +217,26 @@ export default class NaitFlowPlugin extends Plugin {
     const to = normalizePath(folderPath ? `${folderPath}/${file.name}` : file.name);
     const toFolder = pageFolderPath(to);
     const vault = this.app.vault;
+    let previousLink: Awaited<ReturnType<typeof prepareSubpageLinkRemoval>>;
     try {
       if (folderPath === fromFolder || folderPath.startsWith(`${fromFolder}/`)) throw new Error(t("movePageInvalid"));
       if (vault.getAbstractFileByPath(from) !== file) throw new Error(t("movePageInvalid"));
       if (parent && vault.getAbstractFileByPath(parent.path) !== parent) throw new Error(t("movePageInvalid"));
       const legacyParent = readPageMeta(this.app, file).parent;
+      if (from !== to && (await vault.adapter.exists(to) || await vault.adapter.exists(toFolder))) {
+        throw new Error(t("movePageConflict"));
+      }
+      const previousParent = this.moveSourceParent(file, legacyParent);
+      if (previousParent && previousParent !== parent) {
+        previousLink = await prepareSubpageLinkRemoval(this.app, previousParent, file);
+      }
       if (from === to) {
         if (legacyParent) await setField(this.app, file, FIELDS.parent, null);
+        try { await previousLink?.remove(); }
+        catch { new Notice(t("subpageUnlinkFailed")); }
         if (parent) await this.linkSubpage(parent, file);
         return;
       }
-      if (await vault.adapter.exists(to) || await vault.adapter.exists(toFolder)) throw new Error(t("movePageConflict"));
       const paired = vault.getAbstractFileByPath(fromFolder);
       const legacyChildren = vault.getMarkdownFiles().flatMap((child) => {
         const reference = readPageMeta(this.app, child).parent;
@@ -189,6 +248,8 @@ export default class NaitFlowPlugin extends Plugin {
       const needsFolder = Boolean(folderPath && !vault.getAbstractFileByPath(folderPath));
       try {
         if (folderPath) await ensureFolder(this.app, folderPath);
+        // Remove the old parent row before Obsidian starts rewriting links.
+        await previousLink?.remove();
         await this.app.fileManager.renameFile(file, to);
         if (paired instanceof TFolder) await this.app.fileManager.renameFile(paired, toFolder);
       } catch (error) {
@@ -197,6 +258,10 @@ export default class NaitFlowPlugin extends Plugin {
           if (file.path === to) await this.app.fileManager.renameFile(file, from);
         } catch {
           new Notice(t("movePageRollbackFailed"), 8000);
+        }
+        if (file.path === from) {
+          try { await previousLink?.restore(); }
+          catch { new Notice(t("movePageRollbackFailed"), 8000); }
         }
         const created = needsFolder ? vault.getAbstractFileByPath(folderPath) : null;
         if (created instanceof TFolder && !created.children.length) await vault.delete(created).catch(() => {});
@@ -210,6 +275,7 @@ export default class NaitFlowPlugin extends Plugin {
       if (updates.some((update) => update.status === "rejected")) new Notice(t("movePageMetadataFailed"), 8000);
       if (parent) await this.linkSubpage(parent, file);
     } finally {
+      previousLink?.release();
       this.movingPage = undefined;
       this.refreshUi();
     }

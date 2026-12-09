@@ -1,5 +1,6 @@
 import { App, ButtonComponent, Modal, Platform, requestUrl, setIcon, TFile, TFolder } from "obsidian";
 import { t } from "./i18n";
+import { showImportResultCounts } from "./import-modal";
 import { BuildinArtworkFailure, buildinPageId, describeBuildinIcon, restoreBuildinAppearance } from "./buildin-page-import";
 import { BuildinImportedNote, NaitFlowImportPlan, prepareBuildinImport } from "./importer";
 
@@ -32,9 +33,8 @@ interface BuildinReadOptions {
 export class BuildinImportModal extends Modal {
   private readonly lifetime = new AbortController();
   private token = "";
-  private checkedId?: string;
   private archive?: File;
-  private busy: "zip" | "oauth" | "check" | "artwork" | undefined;
+  private busy: "zip" | "oauth" | "artwork" | undefined;
   private archivePicker!: HTMLInputElement;
   private archiveName!: HTMLElement;
   private destination!: HTMLInputElement;
@@ -46,7 +46,6 @@ export class BuildinImportModal extends Modal {
   private secret!: HTMLInputElement;
   private source!: HTMLInputElement;
   private authorizeButton!: ButtonComponent;
-  private inspectButton!: ButtonComponent;
   private artworkButton!: ButtonComponent;
   private apiStatus!: HTMLElement;
   private report!: HTMLElement;
@@ -122,17 +121,18 @@ export class BuildinImportModal extends Modal {
     this.authorizeButton = new ButtonComponent(connect).setButtonText(t("buildinAuthorize"))
       .onClick(() => void this.authorize());
     const form = this.apiPanel.createDiv("naitflow-buildin-import-form");
-    this.source = this.field(form, t("buildinSourcePage"));
+    const sourceField = form.createDiv("naitflow-buildin-source-field");
+    this.source = this.field(sourceField, t("buildinSourcePage"));
     this.source.placeholder = "https://buildin.ai/…";
     this.source.value = this.state.checkedId ? `https://buildin.ai/${this.state.checkedId}` : "";
-    form.createDiv({ text: t("buildinArtworkSourceHelp"), cls: "naitflow-notion-help" });
+    const sourceHelp = sourceField.createDiv({ text: t("buildinArtworkSourceHelp"), cls: "naitflow-notion-help",
+      attr: { id: "naitflow-buildin-source-help" } });
+    this.source.setAttribute("aria-describedby", sourceHelp.id);
     this.source.addEventListener("input", () => {
-      this.checkedId = undefined;
       this.syncControls();
-      this.apiStatus.setText(t("buildinAuthorized"));
+      this.apiStatus.empty();
     }, { signal });
     const actions = form.createDiv("naitflow-notion-actions");
-    this.inspectButton = new ButtonComponent(actions).setButtonText(t("buildinCheckPage")).onClick(() => void this.inspect());
     this.artworkButton = new ButtonComponent(actions).setButtonText(t("buildinArtworkStart")).setCta().onClick(() => void this.restoreArtwork());
 
     this.apiStatus = api.createDiv({ cls: "naitflow-notion-status naitflow-buildin-import-form", attr: { role: "status" } });
@@ -205,15 +205,12 @@ export class BuildinImportModal extends Modal {
     this.archiveName.setText(this.archive?.name ?? this.state.zip?.archiveName ?? t("buildinZipNoArchive"));
     this.destination.disabled = active;
     this.zipButton.setDisabled(active || !this.archive);
-    this.zipButton.setButtonText(t(this.busy === "zip" ? "importing" : "importZip"));
     this.apiPanel.inert = !api;
     this.clientId.disabled = !api || Boolean(this.token) || active;
     this.secret.disabled = this.clientId.disabled;
     this.authorizeButton.setDisabled(this.clientId.disabled);
     this.source.disabled = !api || !this.token || active;
-    this.inspectButton.setDisabled(this.source.disabled);
-    this.artworkButton.setDisabled(this.source.disabled || !this.checkedId);
-    this.artworkButton.setButtonText(t(this.busy === "artwork" ? "buildinArtworkApplying" : "buildinArtworkStart"));
+    this.artworkButton.setDisabled(this.source.disabled || !this.source.value.trim());
   }
 
   private async importZip(): Promise<void> {
@@ -224,7 +221,11 @@ export class BuildinImportModal extends Modal {
     this.syncControls();
     const destination = this.destination.value;
     this.zipStatus.removeClass("is-ready", "is-error");
-    this.setStatus(this.zipStatus, t("importReading"));
+    this.zipStatus.empty();
+    const updateProgress = this.createProgress(this.zipStatus);
+    const reading = t("importReading");
+    updateProgress(0, 0, reading);
+    this.log(reading);
     let plan: NaitFlowImportPlan | undefined;
     try {
       try {
@@ -240,8 +241,6 @@ export class BuildinImportModal extends Modal {
         this.log(message);
         return;
       }
-      this.zipStatus.empty();
-      const updateProgress = this.createProgress(this.zipStatus);
       let lastLogged = -1;
       const result = await plan.execute(destination, ({ current, total }) => {
         const progress = t("buildinZipProgress", { current, total });
@@ -255,13 +254,12 @@ export class BuildinImportModal extends Modal {
       this.state.checkedId = undefined;
       this.state.report = undefined;
       this.archive = undefined;
-      this.checkedId = undefined;
       this.source.value = "";
       this.destination.value = result.destination;
       this.showZipResult();
       this.showReport();
-      this.log(this.zipStatus.textContent ?? "");
-      this.apiStatus.setText(t(!Platform.isDesktopApp ? "buildinDesktopOnly" : this.token ? "buildinAuthorized" : "buildinAwaitIntegration"));
+      this.log(t("buildinZipComplete", { pages: this.state.zip.notes.length, attachments: this.state.zip.attachments }));
+      this.apiStatus.setText(!Platform.isDesktopApp ? t("buildinDesktopOnly") : this.token ? "" : t("buildinAwaitIntegration"));
       this.refresh();
     } catch (error) {
       if (!signal.aborted) {
@@ -282,9 +280,14 @@ export class BuildinImportModal extends Modal {
     const zip = this.state.zip;
     this.zipStatus.toggleClass("is-ready", Boolean(zip));
     if (!zip) return;
-    const icon = this.zipStatus.createSpan("naitflow-buildin-status-icon");
+    const heading = this.zipStatus.createDiv("naitflow-notion-result-heading");
+    const icon = heading.createSpan({ attr: { "aria-hidden": "true" } });
     setIcon(icon, "circle-check-big");
-    this.zipStatus.createSpan({ text: t("buildinZipComplete", { pages: zip.notes.length, attachments: zip.attachments }) });
+    heading.createSpan({ text: t("buildinZipImported") });
+    showImportResultCounts(this.zipStatus.createDiv("naitflow-notion-result-body"), [
+      [t("buildinZipNotes"), zip.notes.length],
+      [t("buildinZipAttachments"), zip.attachments]
+    ]);
   }
 
   private async authorize(): Promise<void> {
@@ -308,7 +311,8 @@ export class BuildinImportModal extends Modal {
       if (typeof payload.access_token !== "string" || !payload.access_token) throw new Error(t("buildinInvalidResponse"));
       signal.throwIfAborted();
       this.token = payload.access_token;
-      this.setStatus(this.apiStatus, t("buildinAuthorized"));
+      this.apiStatus.empty();
+      this.log(t("buildinAuthorized"));
     } catch (error) {
       this.apiError(error);
     } finally {
@@ -318,51 +322,32 @@ export class BuildinImportModal extends Modal {
     }
   }
 
-  private async inspect(): Promise<void> {
-    const zip = this.state.zip;
-    if (this.busy || !zip || !this.token) return;
-    this.checkedId = undefined;
-    this.syncControls();
-    const id = buildinPageId(this.source.value);
-    if (!id) {
-      this.setStatus(this.apiStatus, t("buildinInvalidPage"));
-      return;
-    }
-    if (!zip.notes.some((note) => note.id === id)) {
-      this.setStatus(this.apiStatus, t("buildinPageNotInArchive"));
-      return;
-    }
-    const options = this.readOptions();
-    this.busy = "check";
-    this.syncControls();
-    this.setStatus(this.apiStatus, t("buildinChecking"));
-    try {
-      const page = await this.readPage(id, options);
-      options.signal.throwIfAborted();
-      this.log(describeBuildinIcon(page.icon));
-      this.checkedId = id;
-      this.state.checkedId = id;
-      this.setStatus(this.apiStatus, t("buildinPageChecked"));
-    } catch (error) {
-      this.apiError(error);
-    } finally {
-      this.finish();
-      await this.persist();
-    }
-  }
-
   private async restoreArtwork(): Promise<void> {
     const zip = this.state.zip;
-    const id = this.checkedId;
-    if (this.busy || !zip || !id || !this.token || buildinPageId(this.source.value) !== id) return;
+    if (this.busy || !zip || !this.token || !this.source.value.trim()) return;
     const options = this.readOptions();
     this.busy = "artwork";
     this.syncControls();
-    this.setStatus(this.apiStatus, t("buildinArtworkApplying"));
+    this.apiStatus.empty();
     this.report.hidden = true;
     const updateProgress = this.createProgress(this.apiStatus);
+    const reading = t("buildinChecking");
+    updateProgress(0, 0, reading);
+    this.log(reading);
+    let checking = true;
     let unauthorized = false;
     try {
+      const id = buildinPageId(this.source.value);
+      if (!id) throw new Error(t("buildinInvalidPage"));
+      if (!zip.notes.some((note) => note.id === id)) throw new Error(t("buildinPageNotInArchive"));
+      const page = await this.readPage(id, options);
+      options.signal.throwIfAborted();
+      this.log(describeBuildinIcon(page.icon));
+      this.state.checkedId = id;
+      checking = false;
+      const applying = t("buildinArtworkApplying");
+      updateProgress(0, zip.notes.length, applying);
+      this.log(applying);
       const { icons, covers, failures } = await restoreBuildinAppearance(this.app, zip.destination, zip.notes, {
         signal: options.signal, pluginDir: this.pluginDir, log: this.log,
         onProgress: (current, total) => updateProgress(current, total, t("buildinArtworkProgress", { current, total })),
@@ -385,12 +370,12 @@ export class BuildinImportModal extends Modal {
       options.signal.throwIfAborted();
       this.state.report = { icons, covers, failures };
       this.showReport();
-      if (unauthorized) this.apiError(new BuildinHttpError(401));
+      if (unauthorized) this.apiError(new BuildinHttpError(401), t("buildinArtworkFailed"));
       else this.apiStatus.empty();
       this.log(t("buildinArtworkResult", { icons, covers, count: failures.length }));
       this.refresh();
     } catch (error) {
-      this.apiError(error);
+      this.apiError(error, t(checking ? "buildinPageCheckFailed" : "buildinArtworkFailed"));
     } finally {
       this.report.hidden = false;
       this.finish();
@@ -416,11 +401,17 @@ export class BuildinImportModal extends Modal {
     const { failures } = report;
     const legacyCounts = "summary" in report ? /^\D+(\d+)\D+(\d+)\D+(\d+)\D*$/.exec(report.summary) : null;
     const counts = "icons" in report ? report : legacyCounts && { icons: Number(legacyCounts[1]), covers: Number(legacyCounts[2]) };
-    const heading = this.report.createDiv("naitflow-notion-status is-ready");
-    const icon = heading.createSpan({ cls: "naitflow-buildin-status-icon", attr: { "aria-hidden": "true" } });
+    const status = this.report.createDiv("naitflow-notion-status is-ready");
+    const heading = status.createDiv("naitflow-notion-result-heading");
+    const icon = heading.createSpan({ attr: { "aria-hidden": "true" } });
     setIcon(icon, "circle-check-big");
     heading.createSpan({ text: t("buildinArtworkComplete") });
-    if (counts) this.report.createDiv({ text: t("buildinArtworkCounts", { icons: counts.icons, covers: counts.covers }) });
+    if (counts) {
+      showImportResultCounts(status.createDiv("naitflow-notion-result-body"), [
+        [t("buildinArtworkIcons"), counts.icons],
+        [t("buildinArtworkCovers"), counts.covers]
+      ]);
+    }
     if (failures.length) {
       this.report.createDiv({ cls: "naitflow-buildin-report-error", text: t("buildinArtworkErrorCount", { count: failures.length }) });
       const detail = this.report.createEl("details", { cls: "naitflow-buildin-report-errors" });
@@ -447,13 +438,23 @@ export class BuildinImportModal extends Modal {
     return page;
   }
 
-  private apiError(error: unknown): void {
+  private apiError(error: unknown, title?: string): void {
     if (this.lifetime.signal.aborted) return;
     if (error instanceof BuildinHttpError && error.status === 401) {
       this.token = "";
-      this.checkedId = undefined;
     }
-    this.setStatus(this.apiStatus, error instanceof Error ? error.message : t("buildinNetworkError"));
+    const message = error instanceof Error ? error.message : t("buildinNetworkError");
+    if (!title) {
+      this.setStatus(this.apiStatus, message);
+      return;
+    }
+    this.apiStatus.empty();
+    const heading = this.apiStatus.createDiv("naitflow-notion-result-heading is-error");
+    const icon = heading.createSpan({ attr: { "aria-hidden": "true" } });
+    setIcon(icon, "circle-x");
+    heading.createSpan({ text: title });
+    this.apiStatus.createDiv({ cls: "naitflow-notion-result-body", text: message });
+    this.log(message);
   }
 
   private finish(): void {

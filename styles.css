@@ -69,8 +69,29 @@ body:not(.is-mobile) .naitflow-buildin-modal {
 body:not(.is-mobile) .naitflow-buildin-modal .modal-content {
   max-height: none;
 }
-.naitflow-settings-intro { padding-inline: var(--size-4-4, 16px); }
-.naitflow-notion-panel { min-width: 0; }
+.naitflow-settings > .setting-item { margin-inline-start: calc(var(--size-4-4, 16px) + 8px); }
+.naitflow-settings > .naitflow-unsplash-key-setting {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 8px;
+}
+.naitflow-settings > .naitflow-unsplash-key-setting > .setting-item-control {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  inline-size: 100%;
+  min-inline-size: 0;
+  font-size: var(--font-ui-small);
+  text-align: start;
+}
+.naitflow-unsplash-key-setting input { width: 100%; min-width: 0; box-sizing: border-box; }
+.naitflow-unsplash-key-help { padding-inline-start: 4px; }
+.naitflow-notion-panel {
+  --naitflow-notion-result-icon-size: 16px;
+  --naitflow-notion-result-gap: 6px;
+  min-width: 0;
+}
 .naitflow-notion-field { display: grid; gap: 6px; margin: 12px 0; font-size: var(--font-ui-small); }
 .naitflow-notion-field input { width: 100%; min-width: 0; box-sizing: border-box; }
 .naitflow-notion-help, .naitflow-notion-results { color: var(--text-muted); font-size: var(--font-ui-smaller); line-height: 1.5; overflow-wrap: anywhere; }
@@ -99,6 +120,7 @@ body:not(.is-mobile) .naitflow-buildin-modal .modal-content {
 .naitflow-buildin-steps { list-style: decimal; margin: 0; }
 .naitflow-buildin-steps,
 .naitflow-buildin-import-form { padding-inline-start: calc(var(--font-ui-smaller) * 1.25); }
+.naitflow-buildin-source-field > .naitflow-notion-field { margin-block-end: 4px; }
 .naitflow-buildin-cover-log {
   margin-top: 6px;
   width: 100%;
@@ -122,11 +144,62 @@ strong.naitflow-buildin-step-title { color: var(--text-normal); }
   --checkbox-color-hover: var(--text-muted);
   margin: 0;
 }
+.naitflow-notion-panel .naitflow-buildin-permission { flex-wrap: wrap; }
+.naitflow-notion-panel .naitflow-buildin-permission input[type="radio"] {
+  appearance: none;
+  flex: none;
+  box-sizing: border-box;
+  inline-size: 14px;
+  block-size: 14px;
+  margin: 0;
+  border: 1px solid var(--text-muted);
+  border-radius: 50%;
+  padding: 3px;
+  background: var(--text-muted) content-box;
+  box-shadow: none;
+  opacity: 1;
+}
+.naitflow-notion-panel .naitflow-buildin-permission input[type="radio"]::after { content: none; }
+.naitflow-notion-copy-field {
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
 .naitflow-buildin-steps .naitflow-notion-field { color: var(--text-normal); }
 .naitflow-notion-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .naitflow-notion-actions button { white-space: normal; height: auto; min-height: 30px; }
+.naitflow-notion-retry-hint { margin-top: 8px; }
 .naitflow-notion-status { margin-top: 12px; color: var(--text-normal); font-size: var(--font-ui-small); overflow-wrap: anywhere; }
 .naitflow-notion-status.is-ready { color: var(--text-success); font-weight: 600; }
+.naitflow-notion-result-heading.is-warning { color: var(--text-warning, var(--color-orange)); }
+.naitflow-notion-result-heading.is-error { color: var(--text-error); }
+.naitflow-notion-transfer-report { color: var(--text-normal); }
+.naitflow-notion-result-heading {
+  display: grid;
+  grid-template-columns: var(--naitflow-notion-result-icon-size) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--naitflow-notion-result-gap);
+  font-weight: var(--font-semibold);
+}
+.naitflow-notion-result-heading svg {
+  display: block;
+  inline-size: var(--naitflow-notion-result-icon-size);
+  block-size: var(--naitflow-notion-result-icon-size);
+}
+.naitflow-notion-result-body,
+.naitflow-notion-transfer-report { padding-inline-start: calc(var(--naitflow-notion-result-icon-size) + var(--naitflow-notion-result-gap)); }
+.naitflow-notion-result-body { color: var(--text-normal); font-weight: normal; white-space: pre-line; }
+.naitflow-import-result-counts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 8px;
+  margin: 0;
+  text-align: start;
+}
+.naitflow-import-result-counts > dd { margin: 0; font-variant-numeric: tabular-nums; }
 .naitflow-buildin-modal .naitflow-notion-status.is-error { color: var(--text-error); }
 .naitflow-notion-results ul { max-height: 220px; overflow: auto; padding-inline-start: 20px; }
 .naitflow-import-modal { width: min(520px, calc(100vw - 32px)); }
@@ -165,6 +238,8 @@ body:not(.is-mobile) .notice.naitflow-import-reading-notice {
 .naitflow-import-progress { display: grid; gap: 6px; margin-top: 12px; }
 .naitflow-import-progress-track { width: 100%; height: 4px; overflow: hidden; border-radius: 999px; background: var(--background-modifier-border); }
 .naitflow-import-progress-bar { width: 0; height: 100%; border-radius: inherit; background: var(--interactive-accent); transition: width .12s ease-out; }
+.naitflow-notion-progress-track { margin-top: 12px; }
+.naitflow-notion-import-scope { margin-block-start: 12px; }
 .naitflow-import-progress-label { color: var(--text-muted); font-size: var(--font-ui-smaller); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .naitflow-import-success { display: grid; justify-items: center; gap: 10px; padding: 18px 4px 2px; text-align: center; }
 .naitflow-import-success-icon { display: grid; place-items: center; width: 42px; height: 42px; color: var(--color-green); }
@@ -463,6 +538,31 @@ body:not(.is-mobile) .notice.naitflow-import-reading-notice {
   border-radius: inherit;
   pointer-events: none;
 }
+.naitflow-note .markdown-source-view.is-live-preview .cm-line.naitflow-divider {
+  position: relative;
+  isolation: isolate;
+  height: 12px;
+  min-height: 12px;
+  line-height: 12px;
+}
+.naitflow-note .markdown-source-view.is-live-preview .naitflow-divider hr {
+  position: absolute;
+  inset-inline: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 2px;
+  margin: 0;
+  border: 0;
+  border-radius: 999px;
+  background-color: var(--hr-color);
+}
+.naitflow-note .cm-line.naitflow-divider-selected::before {
+  inset: 0;
+  border-radius: 6px;
+}
+.naitflow-note .markdown-source-view.is-live-preview .naitflow-divider-selected hr {
+  background-color: var(--interactive-accent);
+}
 .naitflow-note .markdown-source-view.is-live-preview .cm-line.naitflow-block-selected:is(.is-paragraph, .is-bulleted)::before {
   inset-inline-start: -7px;
 }
@@ -472,10 +572,10 @@ body:not(.is-mobile) .notice.naitflow-import-reading-notice {
 .naitflow-note .markdown-source-view.is-live-preview .naitflow-block-selected.is-paragraph.is-last + .naitflow-block-selected.is-bulleted.is-first::before {
   inset-block-start: 2px;
 }
-.naitflow-note .markdown-source-view.is-live-preview .cm-line.naitflow-paragraph-block-start:not(.naitflow-subpage-link-row, [class*="HyperMD-"]) {
+.naitflow-note .markdown-source-view.is-live-preview .cm-line.naitflow-paragraph-block-start:is(:not(.naitflow-subpage-link-row, [class*="HyperMD-"]), .HyperMD-hr:where(.naitflow-plain-star-line:not(.naitflow-subpage-link-row))) {
   padding-block-start: 2px;
 }
-.naitflow-note .markdown-source-view.is-live-preview .cm-line.naitflow-paragraph-block-end:not(.naitflow-subpage-link-row, [class*="HyperMD-"]) {
+.naitflow-note .markdown-source-view.is-live-preview .cm-line.naitflow-paragraph-block-end:is(:not(.naitflow-subpage-link-row, [class*="HyperMD-"]), .HyperMD-hr:where(.naitflow-plain-star-line:not(.naitflow-subpage-link-row))) {
   padding-block-end: 6px;
 }
 .naitflow-note .cm-content:has(.naitflow-block-selected) { caret-color: transparent; }
@@ -509,6 +609,31 @@ body:not(.is-mobile) .naitflow-note.view-content > .markdown-source-view.mod-cm6
 .naitflow-note .markdown-source-view.is-live-preview {
   --list-indent-editing: 1.125em;
   --naitflow-list-marker-shift: -.1875em;
+}
+.naitflow-note .markdown-source-view.is-live-preview .cm-line:not(.naitflow-plain-star-line) .cm-formatting:is(.cm-formatting-strikethrough, .cm-formatting-code.cm-inline-code):not(.cm-formatting-code-block) {
+  display: none;
+}
+.naitflow-note .markdown-source-view.is-live-preview .naitflow-plain-star-line :is(.cm-formatting, .cm-hr, .cm-em, .cm-strong) {
+  color: inherit;
+  font-style: inherit;
+  font-weight: inherit;
+}
+.naitflow-note .markdown-source-view.is-live-preview .naitflow-plain-star-line.HyperMD-hr {
+  font-family: inherit;
+}
+.naitflow-note .markdown-source-view.is-live-preview .naitflow-trailing-star,
+.naitflow-note .markdown-source-view.is-live-preview .naitflow-trailing-star *,
+.naitflow-note .markdown-source-view.is-live-preview .naitflow-star-edit-line :is(.cm-formatting, .cm-em, .cm-strong) {
+  font-style: normal;
+  font-weight: normal;
+}
+.naitflow-note .markdown-source-view.is-live-preview .naitflow-star-edit-line .naitflow-star-italic,
+.naitflow-note .markdown-source-view.is-live-preview .naitflow-star-edit-line .naitflow-star-italic * {
+  font-style: italic;
+}
+.naitflow-note .markdown-source-view.is-live-preview .naitflow-star-edit-line .naitflow-star-bold,
+.naitflow-note .markdown-source-view.is-live-preview .naitflow-star-edit-line .naitflow-star-bold * {
+  font-weight: var(--bold-weight, 700);
 }
 .naitflow-note .markdown-source-view.is-live-preview .cm-line.naitflow-bullet-block-start {
   padding-block-start: calc(var(--list-spacing) + 2px);
@@ -552,11 +677,13 @@ body:not(.is-mobile) .naitflow-note.view-content > .markdown-source-view.mod-cm6
 .naitflow-note .markdown-source-view.is-live-preview .HyperMD-list-line:not(.HyperMD-task-line, .HyperMD-codeblock):has(.cm-fold-indicator.is-collapsed) .cm-formatting-list-ul::before {
   background-color: var(--list-marker-color-collapsed);
 }
-.naitflow-note .markdown-source-view.is-live-preview .cm-line:is(:not(.cm-active), .naitflow-text-selected .cm-active):not(.naitflow-subpage-link-spacer, [class*="HyperMD-"]):has(> br:only-child) {
+.naitflow-note .markdown-source-view.is-live-preview .cm-line:not(.naitflow-subpage-link-spacer, [class*="HyperMD-"]):has(> br:only-child) {
   line-height: 1em;
 }
-.naitflow-note .markdown-source-view.is-live-preview .HyperMD-list-line + .cm-line:is(:not(.cm-active), .naitflow-text-selected .cm-active):not(.naitflow-subpage-link-spacer):has(> br:only-child):has(+ .HyperMD-list-line) {
-  line-height: .25em;
+.naitflow-note .markdown-source-view.is-live-preview .cm-line.naitflow-divider-gap:has(> br:only-child) {
+  height: 8px;
+  min-height: 8px;
+  line-height: 8px;
 }
 .naitflow-note .inline-title { font-size: 40px; line-height: 1.2; margin-bottom: 28px; overflow-wrap: anywhere; }
 .naitflow-note .markdown-preview-view.naitflow-fluid-cover-host:has(> .naitflow-page-header .naitflow-page-cover),

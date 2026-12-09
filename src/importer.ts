@@ -141,6 +141,7 @@ export interface BuildinImportedNote {
 }
 
 export const BUILDIN_ID_FIELD = "naitflow-buildin-id";
+const NOTION_ROOT_LINKS_PENDING = "naitflow-notion-root-links-pending";
 
 export class ImportDownloadError extends Error {
   constructor(readonly reason: "http" | "network" | "url" | "size" | "html" | "source", readonly status?: number) {
@@ -350,6 +351,7 @@ export class NaitFlowImportPlan {
     }
 
     this.checkActive();
+    await this.writeRootLinks(root, destination);
     const buildinNotes = this.recordBuildinIds ? this.pages.map((page) => ({
       id: page.sourceId, path: normalizePath(`${destination}/${page.targetPath}`)
     })) : undefined;
@@ -364,6 +366,7 @@ export class NaitFlowImportPlan {
     const rootId = this.pages[0]?.sourceId;
     const marker = this.app.vault.getAbstractFileByPath(`${destination}.md`);
     const folder = this.app.vault.getAbstractFileByPath(destination);
+    let rootForLinks: TFile | undefined;
     // Only resume a destination created for this exact page set. Never overwrite user notes.
     const signature = this.pages.map((page) => `${page.sourceId}:${page.targetPath}`).sort().join("\n");
     if (marker || folder) {
@@ -371,6 +374,7 @@ export class NaitFlowImportPlan {
       if (folder && !(folder instanceof TFolder)) throw new Error("destination-exists");
       const data = await this.readImportProperties(marker);
       if (data?.["naitflow-notion-root"] !== rootId || data?.["naitflow-notion-plan"] !== signature) throw new Error("destination-exists");
+      if (data?.[NOTION_ROOT_LINKS_PENDING] === true) rootForLinks = marker;
     }
     const existing = new Set<string>();
     for (const page of this.pages) {
@@ -387,8 +391,10 @@ export class NaitFlowImportPlan {
         await this.app.fileManager.processFrontMatter(file, (fm) => {
           fm["naitflow-notion-root"] = rootId;
           fm["naitflow-notion-plan"] = signature;
+          fm[NOTION_ROOT_LINKS_PENDING] = true;
         });
       } catch (error) { await this.app.vault.delete(file); throw error; }
+      rootForLinks = file;
     }
     this.checkActive();
     await ensureFolder(this.app, destination);
@@ -433,7 +439,30 @@ export class NaitFlowImportPlan {
       }
       onProgress({ current: ++current, total, label: page.title });
     }
+    this.checkActive();
+    if (rootForLinks) {
+      await this.writeRootLinks(rootForLinks, destination);
+      await this.app.fileManager.processFrontMatter(rootForLinks, (fm) => { delete fm[NOTION_ROOT_LINKS_PENDING]; });
+    }
     return { destination, pages: this.pages.length, attachments: this.attachments.length - attachmentFailures.length, attachmentFailures };
+  }
+
+  private async writeRootLinks(root: TFile, destination: string): Promise<void> {
+    const pageFolders = new Set(this.pages.map((page) => sourceKey(page.targetFolderPath)));
+    const links: string[] = [];
+    for (const page of this.pages) {
+      // Skip technical wrapper folders when looking for the closest imported parent.
+      let folder = dirname(page.targetPath);
+      while (folder && !pageFolders.has(sourceKey(folder))) folder = dirname(folder);
+      if (!folder) links.push(renderImportPageLink(destination, page.targetPath, page.targetTitle));
+    }
+    if (!links.length) return;
+    await this.app.vault.process(root, (current) => {
+      const info = getFrontMatterInfo(current);
+      if (current.slice(info.contentStart).trim()) return current;
+      const prefix = info.exists ? current.trimEnd() + "\n\n" : "";
+      return prefix + links.join("\n\n") + "\n";
+    });
   }
 
   private async readImportProperties(file: TFile): Promise<Record<string, unknown> | undefined> {
@@ -592,7 +621,9 @@ async function prepareArchive(app: App, file: File, buildinSignal?: AbortSignal)
     buildinSignal?.throwIfAborted();
     if (!pages.length) throw new Error("pages-not-found");
     if (format === "buildin-md") applyBuildinLinkTitles(pages);
-    const renamedCount = assignTargets(pages, format);
+    const wrapper = format === "notion-md" ? "Notion MD" : format === "notion-html" ? "Export-Notion HTML" : "";
+    const unwrap = Boolean(wrapper && archive.files.every(({ path }) => sourceKey(path).startsWith(`${sourceKey(wrapper)}/`)));
+    const renamedCount = assignTargets(pages, format, unwrap);
     const attachments = assignAttachments(archive.files, pages, format);
     const unresolvedLinksCount = countUnresolvedLinks(pages, attachments, format);
     return new NaitFlowImportPlan(app, archive, format, file.name, pages, attachments, renamedCount, unresolvedLinksCount,
@@ -657,7 +688,7 @@ function applyBuildinLinkTitles(pages: ImportPage[]): void {
   }
 }
 
-function assignTargets(pages: ImportPage[], format: ImportFormat): number {
+function assignTargets(pages: ImportPage[], format: ImportFormat, unwrap = false): number {
   const bySourceFolder = new Map<string, ImportPage>();
   for (const page of pages) bySourceFolder.set(sourceKey(page.sourceFolderPath), page);
   for (const page of pages) page.parent = bySourceFolder.get(sourceKey(dirname(page.sourcePath)));
@@ -681,7 +712,7 @@ function assignTargets(pages: ImportPage[], format: ImportFormat): number {
       if (title !== page.title) renamedCount += 1;
       used.add(title.toLocaleLowerCase());
       page.targetTitle = title;
-      const fallbackParent = page.parent ? parentTargetFolder : cleanUnpairedParent(dirname(page.sourcePath), format, bySourceFolder);
+      const fallbackParent = page.parent ? parentTargetFolder : cleanUnpairedParent(dirname(page.sourcePath), format, bySourceFolder, unwrap);
       page.targetPath = normalizeSourcePath(`${fallbackParent}/${title}.md`);
       page.targetFolderPath = stripExtension(page.targetPath);
       assignGroup(page, page.targetFolderPath);
@@ -964,11 +995,11 @@ function htmlTitle(html: string): string {
   return new DOMParser().parseFromString(html, "text/html").title.replace(/\s+/g, " ").trim();
 }
 
-function cleanUnpairedParent(path: string, format: ImportFormat, pageFolders: Map<string, ImportPage>): string {
+function cleanUnpairedParent(path: string, format: ImportFormat, pageFolders: Map<string, ImportPage>, unwrap: boolean): string {
   if (!path) return "";
   const segments = normalizeSourcePath(path).split("/").filter(Boolean);
   const result: string[] = [];
-  let current = "";
+  let current = unwrap ? segments.shift() ?? "" : "";
   for (const segment of segments) {
     current = normalizeSourcePath(`${current}/${segment}`);
     const paired = pageFolders.get(sourceKey(current));
