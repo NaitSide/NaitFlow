@@ -2,14 +2,15 @@
 
 **English** | [Русский](README_RU.md)
 
-**0.1.75 Alpha** · In active development
+**0.1.80 Alpha** · In active development
 
 NaitFlow brings a Notion-inspired page and block workflow to Obsidian. Open **NaitFlow Pages** for a tree of pages and subpages with icons. Obsidian’s file explorer is available alongside it for working with folders and Markdown files in the same vault.
 
 ![NaitFlow emoji picker over a page cover](docs/images/naitflow-interface.png)
 
-## What’s new in 0.1.75 Alpha
+## What’s new in 0.1.80 Alpha
 
+- Live Preview hides completed emphasis markers while you edit and keeps paragraph spacing steady as the cursor moves. Type three hyphens to insert a divider you can select and drag. See [Live Preview behavior](LIVE_PREVIEW_BEHAVIOR.md).
 - Horizontal formatting toolbar and a slash menu for inserting blocks in Live Preview.
 - Whole-block selection from the margins and drag-to-reorder with an insertion line.
 - Refined list markers, alignment, and spacing.
